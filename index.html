@@ -1,0 +1,1454 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>学习诊断与个性化练习智能体</title>
+  <style>
+    :root{
+      --bg:#f6f8ff;
+      --card:#ffffff;
+      --text:#0f172a;
+      --muted:#64748b;
+      --border:rgba(15,23,42,.10);
+      --shadow:0 18px 55px rgba(31,41,55,.10);
+      --shadow2:0 10px 30px rgba(31,41,55,.10);
+      --primary:#4f46e5;
+      --primary2:#7c3aed;
+      --ok:#16a34a;
+      --warn:#f59e0b;
+      --bad:#ef4444;
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:
+        radial-gradient(1100px 500px at 10% 0%, rgba(79,70,229,.18), transparent 55%),
+        radial-gradient(900px 500px at 90% 10%, rgba(124,58,237,.15), transparent 55%),
+        var(--bg);
+      color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC","Microsoft YaHei";
+    }
+    a{color:inherit}
+    .wrap{
+      max-width:1180px;
+      margin:0 auto;
+      padding:22px 18px 40px;
+    }
+    header{
+      border:1px solid var(--border);
+      background: linear-gradient(135deg, rgba(79,70,229,.95), rgba(124,58,237,.95));
+      color:white;
+      border-radius:24px;
+      padding:18px 18px;
+      box-shadow: var(--shadow);
+      position:sticky;
+      top:14px;
+      z-index:20;
+      backdrop-filter: blur(10px);
+    }
+    .head-row{
+      display:flex;
+      gap:14px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      min-width:260px;
+    }
+    .logo{
+      width:44px;height:44px;border-radius:14px;
+      background:rgba(255,255,255,.18);
+      border:1px solid rgba(255,255,255,.25);
+      display:grid;place-items:center;
+      box-shadow: 0 10px 30px rgba(0,0,0,.20);
+      flex:0 0 auto;
+    }
+    .logo svg{opacity:.95}
+    .brand h1{
+      margin:0;
+      font-size:16px;
+      line-height:1.15;
+      letter-spacing:.2px;
+    }
+    .brand .sub{
+      font-size:12px;
+      opacity:.85;
+      margin-top:4px;
+    }
+    .head-actions{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .pill{
+      background: rgba(255,255,255,.14);
+      border:1px solid rgba(255,255,255,.22);
+      border-radius:999px;
+      padding:8px 10px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.15);
+    }
+    .pill label{
+      font-size:12px;
+      opacity:.92;
+      white-space:nowrap;
+    }
+    .pill input, .pill select{
+      border:none;
+      outline:none;
+      border-radius:999px;
+      padding:7px 10px;
+      background: rgba(255,255,255,.92);
+      color:var(--text);
+      font-size:12px;
+      min-width:160px;
+    }
+    .pill select{min-width:150px}
+    .btn{
+      border:none;
+      cursor:pointer;
+      border-radius:14px;
+      padding:10px 12px;
+      background: rgba(255,255,255,.16);
+      color:white;
+      border:1px solid rgba(255,255,255,.25);
+      box-shadow: 0 10px 30px rgba(0,0,0,.15);
+      font-weight:600;
+      letter-spacing:.2px;
+      transition: transform .08s ease, opacity .15s ease;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .btn:hover{opacity:.95}
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{
+      background: white;
+      color: #2b2be0;
+      border-color: rgba(255,255,255,.75);
+    }
+    .layout{
+      display:grid;
+      grid-template-columns: 260px 1fr;
+      gap:16px;
+      margin-top:16px;
+      align-items:start;
+    }
+    nav{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.72);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow2);
+      padding:12px;
+      position:sticky;
+      top:108px;
+      backdrop-filter: blur(10px);
+    }
+    .nav-title{
+      font-size:12px;
+      color:var(--muted);
+      font-weight:700;
+      letter-spacing:.3px;
+      margin: 6px 6px 10px;
+      text-transform: uppercase;
+    }
+    .navbtn{
+      width:100%;
+      text-align:left;
+      padding:10px 10px;
+      border-radius:14px;
+      border:1px solid transparent;
+      background: transparent;
+      cursor:pointer;
+      color:var(--text);
+      display:flex;
+      gap:10px;
+      align-items:center;
+      font-weight:700;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    .navbtn:hover{
+      background: rgba(79,70,229,.08);
+      border-color: rgba(79,70,229,.18);
+    }
+    .navbtn.active{
+      background: linear-gradient(135deg, rgba(79,70,229,.12), rgba(124,58,237,.10));
+      border-color: rgba(79,70,229,.25);
+    }
+    .navbtn span{
+      font-size:13px;
+    }
+    main{
+      min-height:72vh;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+    }
+    @media (max-width: 980px){
+      .layout{grid-template-columns: 1fr;}
+      nav{position:relative; top:auto;}
+      .grid{grid-template-columns:1fr;}
+      header{position:relative; top:auto;}
+    }
+    .card{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.78);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow2);
+      padding:14px;
+      backdrop-filter: blur(10px);
+    }
+    .card h2{
+      margin:0 0 10px;
+      font-size:14px;
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .muted{color:var(--muted); font-size:12px; line-height:1.55}
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .field{
+      display:flex; flex-direction:column; gap:6px;
+      flex:1 1 220px;
+      min-width: 200px;
+    }
+    .field label{font-size:12px; color:var(--muted); font-weight:700}
+    .field input,.field textarea,.field select{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:10px 10px;
+      font-size:13px;
+      outline:none;
+      background: rgba(255,255,255,.95);
+    }
+    textarea{min-height:84px; resize:vertical}
+    .btn2{
+      border:none; cursor:pointer;
+      border-radius:14px;
+      padding:10px 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary2));
+      color:white;
+      font-weight:800;
+      box-shadow: 0 16px 40px rgba(79,70,229,.20);
+      transition: transform .08s ease, opacity .15s ease;
+      white-space:nowrap;
+    }
+    .btn2.ghost{
+      background: rgba(79,70,229,.10);
+      color:#3730a3;
+      border:1px solid rgba(79,70,229,.20);
+      box-shadow:none;
+    }
+    .btn2:active{transform: translateY(1px)}
+    .hr{height:1px; background: rgba(15,23,42,.10); margin:12px 0}
+    .kpi{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+    @media (max-width: 520px){
+      .kpi{grid-template-columns:1fr}
+    }
+    .kpi .box{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.86);
+      border-radius:16px;
+      padding:10px;
+    }
+    .kpi .box .t{font-size:12px;color:var(--muted);font-weight:700}
+    .kpi .box .v{font-size:18px;font-weight:900;margin-top:6px}
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:800;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.78);
+    }
+    .badge.ok{border-color: rgba(22,163,74,.25); background: rgba(22,163,74,.08); color:#166534}
+    .badge.warn{border-color: rgba(245,158,11,.25); background: rgba(245,158,11,.10); color:#92400e}
+    .badge.bad{border-color: rgba(239,68,68,.25); background: rgba(239,68,68,.08); color:#991b1b}
+    .progress{
+      height:10px;
+      border-radius:999px;
+      background: rgba(255,255,255,.30);
+      border:1px solid rgba(255,255,255,.25);
+      overflow:hidden;
+      min-width:220px;
+    }
+    .bar{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(255,255,255,.95), rgba(255,255,255,.70));
+      border-radius:999px;
+      transition: width .25s ease;
+    }
+    .list{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .item{
+      border:1px solid var(--border);
+      border-radius:16px;
+      background: rgba(255,255,255,.86);
+      padding:10px;
+    }
+    .item .title{
+      font-weight:900;
+      font-size:13px;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .item .meta{
+      margin-top:6px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.5;
+    }
+    .toggle{
+      cursor:pointer;
+      user-select:none;
+      font-size:12px;
+      font-weight:800;
+      color:#3730a3;
+      background: rgba(79,70,229,.10);
+      border:1px solid rgba(79,70,229,.18);
+      padding:6px 10px;
+      border-radius:999px;
+    }
+    .small{font-size:12px;color:var(--muted)}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+    .toast{
+      position:fixed;
+      right:16px;
+      bottom:16px;
+      padding:10px 12px;
+      border-radius:16px;
+      background: rgba(15,23,42,.92);
+      color:white;
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow: 0 18px 55px rgba(0,0,0,.25);
+      opacity:0;
+      transform: translateY(10px);
+      transition: all .18s ease;
+      z-index:99;
+      max-width: 360px;
+    }
+    .toast.show{opacity:1; transform: translateY(0)}
+    .page{display:none}
+    .page.active{display:block}
+    .danger{
+      padding:10px;
+      border-radius:16px;
+      background: rgba(239,68,68,.08);
+      border:1px solid rgba(239,68,68,.20);
+      color:#7f1d1d;
+      font-size:12px;
+      line-height:1.5;
+    }
+    details{
+      border:1px solid var(--border);
+      border-radius:16px;
+      background: rgba(255,255,255,.86);
+      padding:10px;
+    }
+    details summary{
+      cursor:pointer;
+      font-weight:900;
+      font-size:13px;
+      list-style:none;
+    }
+    details summary::-webkit-details-marker{display:none}
+    .chip{
+      display:inline-flex;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(79,70,229,.18);
+      background: rgba(79,70,229,.08);
+      color:#3730a3;
+      font-size:12px;
+      font-weight:800;
+      margin-right:8px;
+      margin-top:8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="head-row">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2c5.52 0 10 4.48 10 10s-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2Z" stroke="white" stroke-width="1.7" opacity=".9"/>
+              <path d="M7 13.2c1.3 1.2 3.1 1.8 5 1.8 3.2 0 5.8-1.8 5.8-4.5 0-2.1-1.5-3.3-3.8-3.9" stroke="white" stroke-width="1.7" stroke-linecap="round"/>
+              <path d="M8.2 10.7c.8-1.6 2.3-2.8 4.2-3.2" stroke="white" stroke-width="1.7" stroke-linecap="round" opacity=".95"/>
+            </svg>
+          </div>
+          <div>
+            <h1>学习诊断与个性化练习智能体</h1>
+            <div class="sub">测评知识水平 · 推荐资料 · 生成练习 · 课程结构 · 进度跟踪（Local-first）</div>
+          </div>
+        </div>
+
+        <div class="head-actions">
+          <div class="pill">
+            <label>学生</label>
+            <input id="studentName" placeholder="如：王同学" />
+          </div>
+
+          <div class="pill">
+            <label>主题/学科</label>
+            <input id="topic" placeholder="如：初中物理·力学 / 英语写作 / Python" />
+          </div>
+
+          <div class="pill">
+            <label>模型</label>
+            <select id="model">
+              <option value="deepseek-chat">deepseek-chat（更稳）</option>
+              <option value="deepseek-reasoner">deepseek-reasoner（更强推理）</option>
+            </select>
+          </div>
+
+          <div class="pill" style="gap:12px;">
+            <label>进度</label>
+            <div class="progress" aria-label="课程进度条"><div class="bar" id="progressBar"></div></div>
+            <div id="progressText" style="font-size:12px; font-weight:900; opacity:.95;">0%</div>
+          </div>
+
+          <button class="btn primary" id="btnExport">导出JSON</button>
+          <button class="btn" id="btnReset">重置</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav>
+        <div class="nav-title">导航</div>
+        <button class="navbtn active" data-page="assess"><span>🧪 诊断测评</span></button>
+        <button class="navbtn" data-page="course"><span>🧭 课程结构</span></button>
+        <button class="navbtn" data-page="practice"><span>🏋️ 个性化练习</span></button>
+        <button class="navbtn" data-page="resources"><span>📚 资料库</span></button>
+        <button class="navbtn" data-page="progress"><span>📈 学习进度</span></button>
+        <div class="hr"></div>
+        <div class="muted">
+          <div style="font-weight:800;">提示</div>
+          <div style="margin-top:6px;">API Key 只存 Vercel 环境变量；前端不会暴露。</div>
+          <div style="margin-top:6px;">所有数据默认保存在浏览器 localStorage，可导出。</div>
+        </div>
+      </nav>
+
+      <main>
+        <!-- 诊断测评 -->
+        <section class="page active" id="page-assess">
+          <div class="grid">
+            <div class="card">
+              <h2>🧪 诊断测评设置</h2>
+              <div class="row">
+                <div class="field">
+                  <label>学习目标（可选）</label>
+                  <input id="goal" placeholder="如：2周内掌握牛顿第二定律及典型题型" />
+                </div>
+                <div class="field">
+                  <label>题目数量</label>
+                  <select id="quizN">
+                    <option value="8">8题（快）</option>
+                    <option value="10" selected>10题（推荐）</option>
+                    <option value="12">12题（更准）</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row" style="margin-top:10px;">
+                <button class="btn2" id="btnGenQuiz">生成诊断题</button>
+                <button class="btn2 ghost" id="btnEvalQuiz">评估并给出建议</button>
+                <span class="small" id="assessHint">先生成题，再填写答案，再评估。</span>
+              </div>
+              <div class="hr"></div>
+              <div id="assessSummary" class="muted">暂无评估结果。</div>
+              <div class="kpi" id="kpis" style="display:none;">
+                <div class="box">
+                  <div class="t">综合得分</div>
+                  <div class="v" id="kpiScore">-</div>
+                </div>
+                <div class="box">
+                  <div class="t">水平判定</div>
+                  <div class="v" id="kpiLevel">-</div>
+                </div>
+                <div class="box">
+                  <div class="t">关键薄弱点</div>
+                  <div class="v" id="kpiGap">-</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>🧠 这套智能体怎么工作</h2>
+              <div class="muted">
+                <div class="chip">1 诊断题生成</div>
+                <div class="chip">2 学生作答</div>
+                <div class="chip">3 AI评分与证据</div>
+                <div class="chip">4 推荐资料</div>
+                <div class="chip">5 个性化练习</div>
+                <div class="chip">6 自动课程结构</div>
+                <div class="chip">7 进度追踪</div>
+                <div style="margin-top:10px;">
+                  你可以把它当成一个“教学助理”：它不是替代老师，而是把<strong>评估、路径、练习、跟踪</strong>这四件事做成闭环。
+                </div>
+              </div>
+              <div class="hr"></div>
+              <div class="danger">
+                <strong>重要：</strong>AI 评分与推荐依赖模型输出，仍需你做最终教学判断；尤其是资料链接建议在资料库里进行校验或自建推荐清单。
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:14px;">
+            <h2>📝 诊断题与作答</h2>
+            <div class="muted" id="quizMeta">还没有题目。点击“生成诊断题”。</div>
+            <div class="hr"></div>
+            <div id="quizArea" class="list"></div>
+          </div>
+
+          <div class="card" style="margin-top:14px;">
+            <h2>🎯 推荐资料与下一步</h2>
+            <div class="grid">
+              <div class="item">
+                <div class="title">资料推荐（来自资料库优先）</div>
+                <div class="meta" id="recArea">暂无。</div>
+              </div>
+              <div class="item">
+                <div class="title">行动建议（可一键生成课程/练习）</div>
+                <div class="meta" id="nextArea">暂无。</div>
+                <div class="row" style="margin-top:10px;">
+                  <button class="btn2 ghost" id="btnGenCourseFromEval">基于评估生成课程结构</button>
+                  <button class="btn2 ghost" id="btnGenPracticeFromEval">基于薄弱点生成练习</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 课程结构 -->
+        <section class="page" id="page-course">
+          <div class="card">
+            <h2>🧭 课程结构生成</h2>
+            <div class="row">
+              <div class="field">
+                <label>周期（周）</label>
+                <select id="weeks">
+                  <option value="2">2</option>
+                  <option value="4" selected>4</option>
+                  <option value="6">6</option>
+                  <option value="8">8</option>
+                  <option value="12">12</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>每周学习时长（小时）</label>
+                <select id="hoursPerWeek">
+                  <option value="2">2</option>
+                  <option value="4" selected>4</option>
+                  <option value="6">6</option>
+                  <option value="8">8</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>约束（可选）</label>
+                <input id="constraints" placeholder="如：以题型训练为主；不要超纲；以概念图方式复盘" />
+              </div>
+            </div>
+            <div class="row" style="margin-top:10px;">
+              <button class="btn2" id="btnGenCourse">生成/更新课程结构</button>
+              <button class="btn2 ghost" id="btnExpandCourse">一键展开详细课时</button>
+              <span class="small">生成后可勾选完成，自动更新进度条。</span>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:14px;">
+            <h2>📘 课程结构（可勾选完成）</h2>
+            <div id="courseArea" class="list">
+              <div class="muted">暂无课程结构。先生成。</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 个性化练习 -->
+        <section class="page" id="page-practice">
+          <div class="card">
+            <h2>🏋️ 个性化练习生成</h2>
+            <div class="row">
+              <div class="field">
+                <label>练习聚焦（默认：来自评估薄弱点）</label>
+                <input id="practiceFocus" placeholder="如：受力分析、自由体图、单位换算、写作结构" />
+              </div>
+              <div class="field">
+                <label>数量</label>
+                <select id="practiceN">
+                  <option value="6">6</option>
+                  <option value="8" selected>8</option>
+                  <option value="10">10</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>难度微调</label>
+                <select id="practiceDifficulty">
+                  <option value="auto" selected>自动（随水平）</option>
+                  <option value="easy">偏基础</option>
+                  <option value="hard">偏挑战</option>
+                </select>
+              </div>
+            </div>
+            <div class="row" style="margin-top:10px;">
+              <button class="btn2" id="btnGenPractice">生成练习</button>
+              <button class="btn2 ghost" id="btnClearPractice">清空练习</button>
+              <span class="small">每题支持“显示解析/标记完成”，完成度会计入进度日志。</span>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:14px;">
+            <h2>🧩 练习列表</h2>
+            <div id="practiceArea" class="list">
+              <div class="muted">暂无练习。点击生成。</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 资料库 -->
+        <section class="page" id="page-resources">
+          <div class="grid">
+            <div class="card">
+              <h2>📚 资料库（可自建，推荐时优先从这里选）</h2>
+              <div class="row">
+                <div class="field">
+                  <label>标题</label>
+                  <input id="resTitle" placeholder="如：Khan Academy - Forces" />
+                </div>
+                <div class="field">
+                  <label>链接</label>
+                  <input id="resUrl" placeholder="https://..." />
+                </div>
+              </div>
+              <div class="row" style="margin-top:10px;">
+                <div class="field">
+                  <label>标签（逗号分隔）</label>
+                  <input id="resTags" placeholder="如：力学,受力分析,初中" />
+                </div>
+                <div class="field">
+                  <label>适用水平</label>
+                  <select id="resLevel">
+                    <option value="beginner">入门</option>
+                    <option value="intermediate" selected>进阶</option>
+                    <option value="advanced">高阶</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row" style="margin-top:10px;">
+                <button class="btn2" id="btnAddRes">添加到资料库</button>
+                <button class="btn2 ghost" id="btnSeedRes">恢复默认资料</button>
+              </div>
+              <div class="muted" style="margin-top:10px;">建议你把“你认可的资料”沉淀在这里，AI 推荐会更稳定、可控。</div>
+            </div>
+
+            <div class="card">
+              <h2>🗂 当前资料库</h2>
+              <div id="resArea" class="list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 学习进度 -->
+        <section class="page" id="page-progress">
+          <div class="grid">
+            <div class="card">
+              <h2>📈 进度概览</h2>
+              <div id="progressOverview" class="muted">暂无。</div>
+              <div class="hr"></div>
+              <div class="row">
+                <button class="btn2 ghost" id="btnImport">导入JSON</button>
+                <input type="file" id="importFile" accept="application/json" style="display:none"/>
+                <span class="small">用于跨设备迁移或备份。</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>🕒 学习日志</h2>
+              <div id="logArea" class="list"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+/** ---------------------------
+ *  Local-first state
+ * --------------------------- */
+const LS_KEY = "leo_learning_agent_v1";
+const nowISO = () => new Date().toISOString();
+const uid = () => Math.random().toString(16).slice(2) + "-" + Date.now().toString(16);
+
+const DEFAULT_RESOURCES = [
+  { id: "res_khan_forces", title: "Khan Academy - Forces and Newton's laws", url: "https://www.khanacademy.org/science/physics/forces-newtons-laws", tags: ["physics","力学","牛顿定律"], level: "beginner" },
+  { id: "res_khan_vectors", title: "Khan Academy - Vectors", url: "https://www.khanacademy.org/math/linear-algebra/vectors-and-spaces", tags: ["math","向量"], level: "intermediate" },
+  { id: "res_mit_ocw_mech", title: "MIT OCW - Classical Mechanics", url: "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/", tags: ["physics","mechanics","经典力学"], level: "advanced" },
+  { id: "res_purdue_owl", title: "Purdue OWL - Academic Writing", url: "https://owl.purdue.edu/owl/general_writing/index.html", tags: ["english","writing","写作"], level: "beginner" },
+  { id: "res_mdnt", title: "MDN - JavaScript Guide", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide", tags: ["coding","javascript"], level: "beginner" }
+];
+
+const loadState = () => {
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return null;
+    return JSON.parse(raw);
+  }catch(e){
+    return null;
+  }
+};
+
+const saveState = (s) => localStorage.setItem(LS_KEY, JSON.stringify(s));
+
+const initState = () => ({
+  profile: {
+    studentName: "",
+    topic: "",
+    goal: "",
+    model: "deepseek-chat"
+  },
+  resources: DEFAULT_RESOURCES,
+  quiz: null,          // {title, topic, questions:[...], createdAt}
+  answers: {},         // {questionId: "answer"}
+  evaluation: null,    // AI eval json
+  course: null,        // AI course json
+  courseProgress: {},  // {lessonId: true}
+  practice: [],        // list of sets
+  logs: []             // {time, type, detail}
+});
+
+let state = loadState() || initState();
+
+/** ---------------------------
+ *  UI helpers
+ * --------------------------- */
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+function toast(msg){
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"), 2200);
+}
+
+function addLog(type, detail){
+  state.logs.unshift({ time: nowISO(), type, detail });
+  state.logs = state.logs.slice(0, 200);
+  saveState(state);
+  renderAll();
+}
+
+/** ---------------------------
+ *  DeepSeek API (via Vercel serverless proxy)
+ * --------------------------- */
+async function callAgent(task, payload){
+  const res = await fetch("/api/deepseek", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      task,
+      payload,
+      model: state.profile.model || "deepseek-chat"
+    })
+  });
+  const data = await res.json().catch(()=> ({}));
+  if(!res.ok){
+    const msg = data?.error || ("请求失败：" + res.status);
+    throw new Error(msg);
+  }
+  return data;
+}
+
+/** ---------------------------
+ *  Rendering
+ * --------------------------- */
+function computeProgress(){
+  if(!state.course?.course?.modules) return 0;
+  let total = 0, done = 0;
+  for(const m of state.course.course.modules){
+    for(const l of (m.lessons || [])){
+      total++;
+      if(state.courseProgress[l.id]) done++;
+    }
+  }
+  if(total === 0) return 0;
+  return Math.round((done / total) * 100);
+}
+
+function renderHeader(){
+  $("#studentName").value = state.profile.studentName || "";
+  $("#topic").value = state.profile.topic || "";
+  $("#goal").value = state.profile.goal || "";
+  $("#model").value = state.profile.model || "deepseek-chat";
+
+  const p = computeProgress();
+  $("#progressBar").style.width = p + "%";
+  $("#progressText").textContent = p + "%";
+}
+
+function renderAssess(){
+  const quizMeta = $("#quizMeta");
+  const quizArea = $("#quizArea");
+  quizArea.innerHTML = "";
+
+  if(!state.quiz){
+    quizMeta.textContent = "还没有题目。点击“生成诊断题”。";
+  }else{
+    quizMeta.innerHTML = `题目：<strong>${escapeHtml(state.quiz.title)}</strong> · ${escapeHtml(state.quiz.topic)} · 生成时间：<span class="mono">${new Date(state.quiz.createdAt).toLocaleString()}</span>`;
+    for(const q of state.quiz.questions){
+      const wrap = document.createElement("div");
+      wrap.className = "item";
+      wrap.innerHTML = `
+        <div class="title">
+          <div><span class="badge">${escapeHtml(q.type)}</span> ${escapeHtml(q.stem)}</div>
+          <div class="small mono">#${escapeHtml(q.id)}</div>
+        </div>
+        <div class="meta" id="q_${q.id}"></div>
+      `;
+      const meta = wrap.querySelector(`#q_${cssSafe(q.id)}`);
+
+      // render input
+      const cur = state.answers[q.id] ?? "";
+      if(q.type === "mcq" && Array.isArray(q.choices)){
+        const choices = q.choices.map((c,idx)=>{
+          const cid = `c_${q.id}_${idx}`;
+          const checked = (cur === c) ? "checked" : "";
+          return `
+            <div style="margin-top:8px;">
+              <label style="display:flex; gap:10px; align-items:flex-start; cursor:pointer;">
+                <input type="radio" name="mcq_${escapeAttr(q.id)}" value="${escapeAttr(c)}" ${checked} />
+                <div>${escapeHtml(c)}</div>
+              </label>
+            </div>
+          `;
+        }).join("");
+        meta.innerHTML = choices;
+        meta.addEventListener("change", (e)=>{
+          if(e.target?.name === `mcq_${q.id}`){
+            state.answers[q.id] = e.target.value;
+            saveState(state);
+          }
+        });
+      }else{
+        meta.innerHTML = `
+          <textarea placeholder="输入你的答案（尽量写出推导/理由）" data-qid="${escapeAttr(q.id)}">${escapeHtml(cur)}</textarea>
+        `;
+        meta.querySelector("textarea").addEventListener("input", (e)=>{
+          state.answers[q.id] = e.target.value;
+          saveState(state);
+        });
+      }
+
+      quizArea.appendChild(wrap);
+    }
+  }
+
+  // Evaluation summary
+  const sum = $("#assessSummary");
+  const kpis = $("#kpis");
+  const recArea = $("#recArea");
+  const nextArea = $("#nextArea");
+
+  if(!state.evaluation){
+    sum.textContent = "暂无评估结果。";
+    kpis.style.display = "none";
+    recArea.textContent = "暂无。";
+    nextArea.textContent = "暂无。";
+  }else{
+    const ev = state.evaluation;
+    kpis.style.display = "grid";
+    $("#kpiScore").textContent = (ev.overall_score ?? "-");
+    $("#kpiLevel").textContent = (ev.level ?? "-");
+    $("#kpiGap").textContent = (ev.gaps?.[0]?.area ?? "-");
+
+    const badge = scoreBadge(ev.overall_score);
+    sum.innerHTML = `
+      <div class="row" style="gap:10px; margin-bottom:8px;">
+        <span class="badge ${badge.cls}">${badge.text}</span>
+        <span class="badge">建议节奏：${escapeHtml(ev.suggested_pace || "每周2~4次")}</span>
+      </div>
+      <div class="muted">${escapeHtml(ev.summary || "（无摘要）")}</div>
+    `;
+
+    // Recommended resources (prefer library matches)
+    if(Array.isArray(ev.recommended_resources) && ev.recommended_resources.length){
+      recArea.innerHTML = ev.recommended_resources.map(r=>{
+        const url = r.url ? `<a href="${escapeAttr(r.url)}" target="_blank" rel="noopener"><span class="toggle">打开</span></a>` : "";
+        return `<div style="margin-top:8px;">
+          <strong>${escapeHtml(r.title || "资料")}</strong> ${url}
+          <div class="small">${escapeHtml(r.why || "")}</div>
+        </div>`;
+      }).join("");
+    }else{
+      recArea.textContent = "暂无。";
+    }
+
+    // Next steps
+    const steps = ev.next_steps || [];
+    nextArea.innerHTML = `
+      <div>${(steps.length ? steps.map(s=>`• ${escapeHtml(s)}`).join("<br>") : "暂无。")}</div>
+      <div style="margin-top:10px;" class="small">薄弱点：${escapeHtml((ev.gaps||[]).map(g=>g.area).slice(0,5).join("、") || "未识别")}</div>
+    `;
+  }
+}
+
+function renderCourse(){
+  const area = $("#courseArea");
+  area.innerHTML = "";
+
+  if(!state.course?.course?.modules){
+    area.innerHTML = `<div class="muted">暂无课程结构。先生成。</div>`;
+    return;
+  }
+
+  const c = state.course.course;
+  const head = document.createElement("div");
+  head.className = "item";
+  head.innerHTML = `
+    <div class="title">
+      <div>${escapeHtml(c.title || "课程结构")}</div>
+      <div class="small">${escapeHtml(c.goal || "")}</div>
+    </div>
+    <div class="meta">${escapeHtml(c.overview || "")}</div>
+  `;
+  area.appendChild(head);
+
+  for(const m of c.modules){
+    const mod = document.createElement("details");
+    mod.open = false;
+    mod.innerHTML = `
+      <summary>${escapeHtml(m.title)} <span class="small">（${(m.lessons||[]).length} 课时）</span></summary>
+      <div class="meta" style="margin-top:8px;">${escapeHtml(m.objective || "")}</div>
+      <div style="margin-top:10px;" id="mod_${cssSafe(m.id)}"></div>
+    `;
+    const list = mod.querySelector(`#mod_${cssSafe(m.id)}`);
+
+    for(const l of (m.lessons || [])){
+      const checked = state.courseProgress[l.id] ? "checked" : "";
+      const row = document.createElement("div");
+      row.className = "item";
+      row.style.marginTop = "10px";
+      row.innerHTML = `
+        <div class="title">
+          <label style="display:flex; gap:10px; align-items:flex-start; cursor:pointer;">
+            <input type="checkbox" data-lesson="${escapeAttr(l.id)}" ${checked} />
+            <div>
+              <div>${escapeHtml(l.title)}</div>
+              <div class="small">${escapeHtml(l.objective || "")}</div>
+            </div>
+          </label>
+          <span class="badge">${escapeHtml((l.estimated_minutes ?? 30) + " min")}</span>
+        </div>
+        ${l.checkpoint ? `<div class="meta"><strong>Checkpoint：</strong>${escapeHtml(l.checkpoint)}</div>` : ``}
+      `;
+      row.querySelector("input[type=checkbox]").addEventListener("change",(e)=>{
+        state.courseProgress[l.id] = !!e.target.checked;
+        saveState(state);
+        renderHeader();
+        renderProgress();
+        addLog("lesson", `${l.title} => ${e.target.checked ? "完成" : "取消完成"}`);
+      });
+      list.appendChild(row);
+    }
+
+    area.appendChild(mod);
+  }
+}
+
+function renderPractice(){
+  const area = $("#practiceArea");
+  area.innerHTML = "";
+
+  if(!state.practice.length){
+    area.innerHTML = `<div class="muted">暂无练习。点击生成。</div>`;
+    return;
+  }
+
+  for(const set of state.practice){
+    const box = document.createElement("details");
+    box.open = false;
+    box.innerHTML = `
+      <summary>${escapeHtml(set.title || "练习")} <span class="small">（${(set.items||[]).length} 题）</span></summary>
+      <div class="meta" style="margin-top:8px;">聚焦：${escapeHtml(set.focus || "")} · 难度：${escapeHtml(set.level || "auto")}</div>
+      <div style="margin-top:10px;" id="set_${cssSafe(set.id)}"></div>
+    `;
+    const list = box.querySelector(`#set_${cssSafe(set.id)}`);
+
+    for(const it of (set.items||[])){
+      const doneKey = `practice_done_${set.id}_${it.id}`;
+      const done = !!state.courseProgress[doneKey]; // reuse courseProgress store
+      const card = document.createElement("div");
+      card.className = "item";
+      card.innerHTML = `
+        <div class="title">
+          <div>${escapeHtml(it.question)}</div>
+          <button class="toggle" data-toggle="${escapeAttr(it.id)}">显示解析</button>
+        </div>
+        <div class="meta" style="margin-top:8px;">
+          <div class="small">提示：${escapeHtml((it.hints||[]).join(" / ") || "无")}</div>
+          <div id="ans_${cssSafe(it.id)}" style="display:none; margin-top:10px;">
+            <div><strong>参考答案：</strong>${escapeHtml(it.answer || "")}</div>
+            <div class="small" style="margin-top:6px;">步骤/要点：${escapeHtml((it.steps||[]).join(" → ") || "")}</div>
+            ${it.rubric ? `<div class="small" style="margin-top:6px;"><strong>评分点：</strong>${escapeHtml(it.rubric)}</div>` : ``}
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <button class="btn2 ghost" data-done="${escapeAttr(doneKey)}">${done ? "已完成 ✅" : "标记完成"}</button>
+          </div>
+        </div>
+      `;
+      card.querySelector(`[data-toggle="${cssSafe(it.id)}"]`).addEventListener("click", ()=>{
+        const el = card.querySelector(`#ans_${cssSafe(it.id)}`);
+        const isShow = el.style.display !== "none";
+        el.style.display = isShow ? "none" : "block";
+      });
+      card.querySelector(`[data-done="${cssSafe(doneKey)}"]`).addEventListener("click", ()=>{
+        state.courseProgress[doneKey] = true;
+        saveState(state);
+        toast("已记录完成");
+        renderHeader();
+        renderProgress();
+        addLog("practice", `完成练习：${it.id}`);
+        renderPractice();
+      });
+
+      list.appendChild(card);
+    }
+
+    area.appendChild(box);
+  }
+}
+
+function renderResources(){
+  const area = $("#resArea");
+  area.innerHTML = "";
+
+  const list = (state.resources || []);
+  if(!list.length){
+    area.innerHTML = `<div class="muted">资料库为空。</div>`;
+    return;
+  }
+
+  for(const r of list){
+    const it = document.createElement("div");
+    it.className = "item";
+    it.innerHTML = `
+      <div class="title">
+        <div>${escapeHtml(r.title)}</div>
+        <div class="row" style="gap:8px;">
+          <span class="badge">${escapeHtml(r.level)}</span>
+          <a href="${escapeAttr(r.url)}" target="_blank" rel="noopener"><span class="toggle">打开</span></a>
+          <span class="toggle" data-del="${escapeAttr(r.id)}" style="background:rgba(239,68,68,.10); border-color:rgba(239,68,68,.20); color:#991b1b;">删除</span>
+        </div>
+      </div>
+      <div class="meta">标签：${escapeHtml((r.tags||[]).join("、"))}</div>
+    `;
+    it.querySelector(`[data-del="${cssSafe(r.id)}"]`).addEventListener("click", ()=>{
+      state.resources = state.resources.filter(x=>x.id !== r.id);
+      saveState(state);
+      renderResources();
+      toast("已删除");
+    });
+    area.appendChild(it);
+  }
+}
+
+function renderProgress(){
+  const ov = $("#progressOverview");
+  const p = computeProgress();
+  const name = state.profile.studentName || "（未命名学生）";
+  const topic = state.profile.topic || "（未设置主题）";
+  const logs = state.logs || [];
+  const last = logs[0];
+
+  ov.innerHTML = `
+    <div class="row" style="gap:10px;">
+      <span class="badge">${escapeHtml(name)}</span>
+      <span class="badge">${escapeHtml(topic)}</span>
+      <span class="badge ${p>=70?'ok':(p>=35?'warn':'bad')}">课程完成度：${p}%</span>
+    </div>
+    <div style="margin-top:10px;" class="muted">
+      最近一次记录：${last ? `${escapeHtml(last.type)} · ${escapeHtml(last.detail)} · ${new Date(last.time).toLocaleString()}` : "暂无"}
+    </div>
+  `;
+
+  const logArea = $("#logArea");
+  logArea.innerHTML = "";
+  if(!logs.length){
+    logArea.innerHTML = `<div class="muted">暂无日志。</div>`;
+  }else{
+    for(const x of logs.slice(0, 60)){
+      const it = document.createElement("div");
+      it.className = "item";
+      it.innerHTML = `
+        <div class="title">
+          <div>${escapeHtml(x.type)}</div>
+          <div class="small mono">${new Date(x.time).toLocaleString()}</div>
+        </div>
+        <div class="meta">${escapeHtml(x.detail)}</div>
+      `;
+      logArea.appendChild(it);
+    }
+  }
+}
+
+function renderAll(){
+  renderHeader();
+  renderAssess();
+  renderCourse();
+  renderPractice();
+  renderResources();
+  renderProgress();
+}
+
+/** ---------------------------
+ *  Navigation
+ * --------------------------- */
+$$(".navbtn").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    $$(".navbtn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    const page = btn.dataset.page;
+    $$(".page").forEach(p=>p.classList.remove("active"));
+    $(`#page-${page}`).classList.add("active");
+  });
+});
+
+/** ---------------------------
+ *  Events: profile
+ * --------------------------- */
+$("#studentName").addEventListener("input",(e)=>{
+  state.profile.studentName = e.target.value;
+  saveState(state);
+  renderHeader();
+});
+$("#topic").addEventListener("input",(e)=>{
+  state.profile.topic = e.target.value;
+  saveState(state);
+});
+$("#goal").addEventListener("input",(e)=>{
+  state.profile.goal = e.target.value;
+  saveState(state);
+});
+$("#model").addEventListener("change",(e)=>{
+  state.profile.model = e.target.value;
+  saveState(state);
+  toast("模型已切换");
+});
+
+/** ---------------------------
+ *  Actions: Quiz generation + evaluation
+ * --------------------------- */
+$("#btnGenQuiz").addEventListener("click", async ()=>{
+  const topic = (state.profile.topic || "").trim();
+  if(!topic){ toast("请先填写主题/学科"); return; }
+
+  $("#assessHint").textContent = "正在生成诊断题...";
+  try{
+    const n = parseInt($("#quizN").value, 10);
+    const goal = (state.profile.goal || "").trim();
+    const data = await callAgent("generate_diagnostic", { topic, goal, n });
+    state.quiz = {
+      ...data.quiz,
+      createdAt: nowISO()
+    };
+    state.answers = {};
+    state.evaluation = null;
+    saveState(state);
+    addLog("quiz", `生成诊断题：${state.quiz.title || topic}（${n}题）`);
+    toast("题目已生成");
+  }catch(err){
+    console.error(err);
+    toast(err.message || "生成失败");
+  }finally{
+    $("#assessHint").textContent = "先生成题，再填写答案，再评估。";
+    renderAll();
+  }
+});
+
+$("#btnEvalQuiz").addEventListener("click", async ()=>{
+  if(!state.quiz){ toast("请先生成诊断题"); return; }
+  const topic = (state.profile.topic || "").trim();
+  if(!topic){ toast("请先填写主题/学科"); return; }
+
+  // ensure answers exist
+  const unanswered = state.quiz.questions.filter(q => !(state.answers[q.id] && String(state.answers[q.id]).trim()));
+  if(unanswered.length){
+    toast(`还有 ${unanswered.length} 题未作答（可先随意写出思路也行）`);
+    return;
+  }
+
+  $("#assessHint").textContent = "正在评估...";
+  try{
+    const resources = state.resources || [];
+    const data = await callAgent("evaluate_diagnostic", {
+      topic,
+      goal: (state.profile.goal || "").trim(),
+      quiz: state.quiz,
+      answers: state.answers,
+      resource_library: resources
+    });
+    state.evaluation = data.evaluation;
+    saveState(state);
+    addLog("evaluation", `完成评估：得分 ${state.evaluation.overall_score}，水平 ${state.evaluation.level}`);
+    toast("评估完成");
+  }catch(err){
+    console.error(err);
+    toast(err.message || "评估失败");
+  }finally{
+    $("#assessHint").textContent = "先生成题，再填写答案，再评估。";
+    renderAll();
+  }
+});
+
+$("#btnGenCourseFromEval").addEventListener("click", async ()=>{
+  if(!state.evaluation){ toast("请先完成评估"); return; }
+  $$(".navbtn").find(b=>b.dataset.page==="course")?.click();
+  toast("已跳转到课程结构页（可直接点生成）");
+});
+
+$("#btnGenPracticeFromEval").addEventListener("click", async ()=>{
+  if(!state.evaluation){ toast("请先完成评估"); return; }
+  const gaps = (state.evaluation.gaps || []).map(g=>g.area).slice(0,4).join("、");
+  $("#practiceFocus").value = gaps;
+  state._practiceFocusTemp = gaps;
+  $$(".navbtn").find(b=>b.dataset.page==="practice")?.click();
+  toast("已带入薄弱点到练习聚焦");
+});
+
+/** ---------------------------
+ *  Actions: Course generation
+ * --------------------------- */
+$("#btnGenCourse").addEventListener("click", async ()=>{
+  const topic = (state.profile.topic || "").trim();
+  if(!topic){ toast("请先填写主题/学科"); return; }
+
+  const weeks = parseInt($("#weeks").value, 10);
+  const hoursPerWeek = parseInt($("#hoursPerWeek").value, 10);
+  const constraints = ($("#constraints").value || "").trim();
+
+  toast("正在生成课程结构...");
+  try{
+    const evaluation = state.evaluation || null;
+    const data = await callAgent("generate_course", {
+      topic,
+      goal: (state.profile.goal || "").trim(),
+      weeks,
+      hoursPerWeek,
+      constraints,
+      evaluation
+    });
+    state.course = data.course_plan;
+    // initialize lesson ids
+    if(state.course?.course?.modules){
+      for(const m of state.course.course.modules){
+        for(const l of (m.lessons||[])){
+          if(!l.id) l.id = uid();
+        }
+        if(!m.id) m.id = uid();
+      }
+    }
+    saveState(state);
+    addLog("course", `生成课程结构：${weeks}周 × ${hoursPerWeek}h/周`);
+    toast("课程结构已生成");
+  }catch(err){
+    console.error(err);
+    toast(err.message || "生成失败");
+  }finally{
+    renderAll();
+  }
+});
+
+$("#btnExpandCourse").addEventListener("click", async ()=>{
+  if(!state.course){ toast("请先生成课程结构"); return; }
+  toast("正在细化课时...");
+  try{
+    const data = await callAgent("expand_course", {
+      course_plan: state.course,
+      topic: (state.profile.topic || "").trim(),
+      goal: (state.profile.goal || "").trim()
+    });
+    state.course = data.course_plan;
+    saveState(state);
+    addLog("course", "细化课时结构");
+    toast("已细化");
+  }catch(err){
+    console.error(err);
+    toast(err.message || "细化失败");
+  }finally{
+    renderAll();
+  }
+});
+
+/** ---------------------------
+ *  Actions: Practice generation
+ * --------------------------- */
+$("#btnGenPractice").addEventListener("click", async ()=>{
+  const topic = (state.profile.topic || "").trim();
+  if(!topic){ toast("请先填写主题/学科"); return; }
+
+  const focus = ($("#practiceFocus").value || state._practiceFocusTemp || "").trim()
+    || ((state.evaluation?.gaps || []).map(g=>g.area).slice(0,4).join("、"));
+  if(!focus){ toast("请填写练习聚焦或先做评估"); return; }
+
+  const n = parseInt($("#practiceN").value, 10);
+  const difficulty = $("#practiceDifficulty").value;
+  toast("正在生成练习...");
+  try{
+    const data = await callAgent("generate_practice", {
+      topic,
+      focus,
+      n,
+      difficulty,
+      level_hint: state.evaluation?.level || "auto"
+    });
+    const set = data.practice_set;
+    set.id = set.id || uid();
+    state.practice.unshift(set);
+    state.practice = state.practice.slice(0, 12);
+    saveState(state);
+    addLog("practice", `生成练习：${focus}（${n}题）`);
+    toast("练习已生成");
+  }catch(err){
+    console.error(err);
+    toast(err.message || "生成失败");
+  }finally{
+    renderAll();
+  }
+});
+
+$("#btnClearPractice").addEventListener("click", ()=>{
+  state.practice = [];
+  saveState(state);
+  addLog("practice", "清空练习");
+  toast("已清空");
+  renderAll();
+});
+
+/** ---------------------------
+ *  Actions: Resource library
+ * --------------------------- */
+$("#btnAddRes").addEventListener("click", ()=>{
+  const title = ($("#resTitle").value || "").trim();
+  const url = ($("#resUrl").value || "").trim();
+  const tags = ($("#resTags").value || "").split(",").map(x=>x.trim()).filter(Boolean);
+  const level = $("#resLevel").value;
+
+  if(!title || !url){ toast("请填写标题与链接"); return; }
+  const id = "res_" + uid();
+  state.resources.unshift({id, title, url, tags, level});
+  state.resources = state.resources.slice(0, 200);
+  saveState(state);
+  addLog("resource", `新增资料：${title}`);
+  toast("已添加");
+  $("#resTitle").value = "";
+  $("#resUrl").value = "";
+  $("#resTags").value = "";
+  renderResources();
+});
+
+$("#btnSeedRes").addEventListener("click", ()=>{
+  state.resources = DEFAULT_RESOURCES.slice();
+  saveState(state);
+  addLog("resource", "恢复默认资料库");
+  toast("已恢复默认");
+  renderResources();
+});
+
+/** ---------------------------
+ *  Export / Import / Reset
+ * --------------------------- */
+$("#btnExport").addEventListener("click", ()=>{
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `learning-agent-${(state.profile.studentName||"student").replaceAll(" ","_")}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("已导出");
+});
+
+$("#btnImport").addEventListener("click", ()=> $("#importFile").click());
+
+$("#importFile").addEventListener("change", async (e)=>{
+  const file = e.target.files?.[0];
+  if(!file) return;
+  const txt = await file.text();
+  try{
+    const obj = JSON.parse(txt);
+    state = obj;
+    saveState(state);
+    toast("已导入");
+    renderAll();
+  }catch(err){
+    toast("导入失败：JSON不合法");
+  }finally{
+    e.target.value = "";
+  }
+});
+
+$("#btnReset").addEventListener("click", ()=>{
+  if(!confirm("确定重置？（会清空本地数据）")) return;
+  localStorage.removeItem(LS_KEY);
+  state = initState();
+  saveState(state);
+  toast("已重置");
+  renderAll();
+});
+
+/** ---------------------------
+ *  Utils
+ * --------------------------- */
+function escapeHtml(s){
+  return String(s ?? "")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+function escapeAttr(s){ return escapeHtml(s).replaceAll("\n"," "); }
+function cssSafe(s){ return String(s ?? "").replaceAll(/[^a-zA-Z0-9_-]/g,"_"); }
+
+function scoreBadge(score){
+  const n = Number(score);
+  if(Number.isFinite(n)){
+    if(n >= 80) return {cls:"ok", text:"表现优秀"};
+    if(n >= 60) return {cls:"warn", text:"基础尚可"};
+    return {cls:"bad", text:"需要补强"};
+  }
+  return {cls:"warn", text:"未评分"};
+}
+
+// init
+saveState(state);
+renderAll();
+</script>
+</body>
+</html>
