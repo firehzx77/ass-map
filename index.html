@@ -3,7 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>学习诊断与个性化练习智能体</title>
+  <title>PPP项目经理能力评估与学习智能体</title>
+
+  <!-- PDF export -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <!-- Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
   <style>
     :root{
       --bg:#f6f8ff;
@@ -32,169 +40,61 @@
       font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC","Microsoft YaHei";
     }
     a{color:inherit}
-    .wrap{
-      max-width:1180px;
-      margin:0 auto;
-      padding:22px 18px 40px;
-    }
+    .wrap{max-width:1240px;margin:0 auto;padding:22px 18px 40px;}
     header{
       border:1px solid var(--border);
       background: linear-gradient(135deg, rgba(79,70,229,.95), rgba(124,58,237,.95));
-      color:white;
-      border-radius:24px;
-      padding:18px 18px;
+      color:white;border-radius:24px;padding:16px 16px;
       box-shadow: var(--shadow);
-      position:sticky;
-      top:14px;
-      z-index:20;
-      backdrop-filter: blur(10px);
+      position:sticky;top:14px;z-index:20;backdrop-filter: blur(10px);
     }
-    .head-row{
-      display:flex;
-      gap:14px;
-      align-items:center;
-      justify-content:space-between;
-      flex-wrap:wrap;
-    }
-    .brand{
-      display:flex;
-      gap:12px;
-      align-items:center;
-      min-width:260px;
-    }
+    .head-row{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;}
+    .brand{display:flex;gap:12px;align-items:center;min-width:320px;}
     .logo{
-      width:44px;height:44px;border-radius:14px;
-      background:rgba(255,255,255,.18);
-      border:1px solid rgba(255,255,255,.25);
-      display:grid;place-items:center;
-      box-shadow: 0 10px 30px rgba(0,0,0,.20);
-      flex:0 0 auto;
+      width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.18);
+      border:1px solid rgba(255,255,255,.25);display:grid;place-items:center;
+      box-shadow: 0 10px 30px rgba(0,0,0,.20);flex:0 0 auto;
     }
-    .logo svg{opacity:.95}
-    .brand h1{
-      margin:0;
-      font-size:16px;
-      line-height:1.15;
-      letter-spacing:.2px;
-    }
-    .brand .sub{
-      font-size:12px;
-      opacity:.85;
-      margin-top:4px;
-    }
-    .head-actions{
-      display:flex;
-      gap:10px;
-      align-items:center;
-      flex-wrap:wrap;
-    }
+    .brand h1{margin:0;font-size:16px;line-height:1.15;letter-spacing:.2px;}
+    .brand .sub{font-size:12px;opacity:.88;margin-top:4px;}
+    .head-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
     .pill{
       background: rgba(255,255,255,.14);
       border:1px solid rgba(255,255,255,.22);
-      border-radius:999px;
-      padding:8px 10px;
-      display:flex;
-      align-items:center;
-      gap:10px;
+      border-radius:999px;padding:8px 10px;display:flex;align-items:center;gap:10px;
       box-shadow: 0 10px 30px rgba(0,0,0,.15);
     }
-    .pill label{
-      font-size:12px;
-      opacity:.92;
-      white-space:nowrap;
+    .pill label{font-size:12px;opacity:.92;white-space:nowrap;}
+    .pill input,.pill select{
+      border:none;outline:none;border-radius:999px;padding:7px 10px;
+      background: rgba(255,255,255,.92);color:var(--text);font-size:12px;min-width:160px;
     }
-    .pill input, .pill select{
-      border:none;
-      outline:none;
-      border-radius:999px;
-      padding:7px 10px;
-      background: rgba(255,255,255,.92);
-      color:var(--text);
-      font-size:12px;
-      min-width:160px;
-    }
-    .pill select{min-width:150px}
+    .pill .hint{font-size:12px;opacity:.92;font-weight:900;white-space:nowrap;}
     .btn{
-      border:none;
-      cursor:pointer;
-      border-radius:14px;
-      padding:10px 12px;
-      background: rgba(255,255,255,.16);
-      color:white;
-      border:1px solid rgba(255,255,255,.25);
-      box-shadow: 0 10px 30px rgba(0,0,0,.15);
-      font-weight:600;
-      letter-spacing:.2px;
-      transition: transform .08s ease, opacity .15s ease;
-      user-select:none;
-      white-space:nowrap;
+      border:none;cursor:pointer;border-radius:14px;padding:10px 12px;
+      background: rgba(255,255,255,.16);color:white;border:1px solid rgba(255,255,255,.25);
+      box-shadow: 0 10px 30px rgba(0,0,0,.15);font-weight:800;letter-spacing:.2px;
+      transition: transform .08s ease, opacity .15s ease;user-select:none;white-space:nowrap;
     }
+    .btn.primary{background:white;color:#2b2be0;border-color: rgba(255,255,255,.75);}
     .btn:hover{opacity:.95}
     .btn:active{transform: translateY(1px)}
-    .btn.primary{
-      background: white;
-      color: #2b2be0;
-      border-color: rgba(255,255,255,.75);
-    }
-    .layout{
-      display:grid;
-      grid-template-columns: 260px 1fr;
-      gap:16px;
-      margin-top:16px;
-      align-items:start;
-    }
+    .layout{display:grid;grid-template-columns: 270px 1fr;gap:16px;margin-top:16px;align-items:start;}
     nav{
-      border:1px solid var(--border);
-      background: rgba(255,255,255,.72);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow2);
-      padding:12px;
-      position:sticky;
-      top:108px;
-      backdrop-filter: blur(10px);
+      border:1px solid var(--border);background: rgba(255,255,255,.72);border-radius: var(--radius);
+      box-shadow: var(--shadow2);padding:12px;position:sticky;top:108px;backdrop-filter: blur(10px);
     }
-    .nav-title{
-      font-size:12px;
-      color:var(--muted);
-      font-weight:700;
-      letter-spacing:.3px;
-      margin: 6px 6px 10px;
-      text-transform: uppercase;
-    }
+    .nav-title{font-size:12px;color:var(--muted);font-weight:900;letter-spacing:.3px;margin: 6px 6px 10px;text-transform: uppercase;}
     .navbtn{
-      width:100%;
-      text-align:left;
-      padding:10px 10px;
-      border-radius:14px;
-      border:1px solid transparent;
-      background: transparent;
-      cursor:pointer;
-      color:var(--text);
-      display:flex;
-      gap:10px;
-      align-items:center;
-      font-weight:700;
-      transition: background .15s ease, border-color .15s ease;
+      width:100%;text-align:left;padding:10px 10px;border-radius:14px;border:1px solid transparent;
+      background: transparent;cursor:pointer;color:var(--text);display:flex;gap:10px;align-items:center;
+      font-weight:900;transition: background .15s ease, border-color .15s ease;
     }
-    .navbtn:hover{
-      background: rgba(79,70,229,.08);
-      border-color: rgba(79,70,229,.18);
-    }
-    .navbtn.active{
-      background: linear-gradient(135deg, rgba(79,70,229,.12), rgba(124,58,237,.10));
-      border-color: rgba(79,70,229,.25);
-    }
-    .navbtn span{
-      font-size:13px;
-    }
-    main{
-      min-height:72vh;
-    }
-    .grid{
-      display:grid;
-      grid-template-columns: 1fr 1fr;
-      gap:14px;
-    }
+    .navbtn:hover{background: rgba(79,70,229,.08);border-color: rgba(79,70,229,.18);}
+    .navbtn.active{background: linear-gradient(135deg, rgba(79,70,229,.12), rgba(124,58,237,.10));border-color: rgba(79,70,229,.25);}
+    .navbtn span{font-size:13px;}
+    main{min-height:72vh;}
+    .grid{display:grid;grid-template-columns: 1fr 1fr;gap:14px;}
     @media (max-width: 980px){
       .layout{grid-template-columns: 1fr;}
       nav{position:relative; top:auto;}
@@ -202,190 +102,102 @@
       header{position:relative; top:auto;}
     }
     .card{
-      border:1px solid var(--border);
-      background: rgba(255,255,255,.78);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow2);
-      padding:14px;
-      backdrop-filter: blur(10px);
+      border:1px solid var(--border);background: rgba(255,255,255,.78);border-radius: var(--radius);
+      box-shadow: var(--shadow2);padding:14px;backdrop-filter: blur(10px);
     }
-    .card h2{
-      margin:0 0 10px;
-      font-size:14px;
-      display:flex;
-      gap:10px;
-      align-items:center;
-    }
-    .muted{color:var(--muted); font-size:12px; line-height:1.55}
-    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
-    .field{
-      display:flex; flex-direction:column; gap:6px;
-      flex:1 1 220px;
-      min-width: 200px;
-    }
-    .field label{font-size:12px; color:var(--muted); font-weight:700}
+    .card h2{margin:0 0 10px;font-size:14px;display:flex;gap:10px;align-items:center;}
+    .muted{color:var(--muted);font-size:12px;line-height:1.55}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .field{display:flex;flex-direction:column;gap:6px;flex:1 1 220px;min-width: 200px;}
+    .field label{font-size:12px;color:var(--muted);font-weight:900}
     .field input,.field textarea,.field select{
-      border:1px solid var(--border);
-      border-radius:14px;
-      padding:10px 10px;
-      font-size:13px;
-      outline:none;
+      border:1px solid var(--border);border-radius:14px;padding:10px 10px;font-size:13px;outline:none;
       background: rgba(255,255,255,.95);
     }
-    textarea{min-height:84px; resize:vertical}
+    textarea{min-height:84px;resize:vertical}
     .btn2{
-      border:none; cursor:pointer;
-      border-radius:14px;
-      padding:10px 12px;
+      border:none;cursor:pointer;border-radius:14px;padding:10px 12px;
       background: linear-gradient(135deg, var(--primary), var(--primary2));
-      color:white;
-      font-weight:800;
-      box-shadow: 0 16px 40px rgba(79,70,229,.20);
-      transition: transform .08s ease, opacity .15s ease;
-      white-space:nowrap;
+      color:white;font-weight:900;box-shadow: 0 16px 40px rgba(79,70,229,.20);
+      transition: transform .08s ease, opacity .15s ease;white-space:nowrap;
     }
     .btn2.ghost{
-      background: rgba(79,70,229,.10);
-      color:#3730a3;
-      border:1px solid rgba(79,70,229,.20);
-      box-shadow:none;
+      background: rgba(79,70,229,.10);color:#3730a3;border:1px solid rgba(79,70,229,.20);box-shadow:none;
     }
     .btn2:active{transform: translateY(1px)}
-    .hr{height:1px; background: rgba(15,23,42,.10); margin:12px 0}
-    .kpi{
-      display:grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap:10px;
-      margin-top:10px;
-    }
-    @media (max-width: 520px){
-      .kpi{grid-template-columns:1fr}
-    }
-    .kpi .box{
-      border:1px solid var(--border);
-      background: rgba(255,255,255,.86);
-      border-radius:16px;
-      padding:10px;
-    }
-    .kpi .box .t{font-size:12px;color:var(--muted);font-weight:700}
-    .kpi .box .v{font-size:18px;font-weight:900;margin-top:6px}
+    .hr{height:1px;background: rgba(15,23,42,.10);margin:12px 0}
     .badge{
-      display:inline-flex; align-items:center; gap:8px;
-      padding:6px 10px;
-      border-radius:999px;
-      font-size:12px;
-      font-weight:800;
-      border:1px solid var(--border);
-      background: rgba(255,255,255,.78);
+      display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;
+      font-size:12px;font-weight:900;border:1px solid var(--border);background: rgba(255,255,255,.78);
     }
     .badge.ok{border-color: rgba(22,163,74,.25); background: rgba(22,163,74,.08); color:#166534}
     .badge.warn{border-color: rgba(245,158,11,.25); background: rgba(245,158,11,.10); color:#92400e}
     .badge.bad{border-color: rgba(239,68,68,.25); background: rgba(239,68,68,.08); color:#991b1b}
-    .progress{
-      height:10px;
-      border-radius:999px;
-      background: rgba(255,255,255,.30);
-      border:1px solid rgba(255,255,255,.25);
-      overflow:hidden;
-      min-width:220px;
-    }
-    .bar{
-      height:100%;
-      width:0%;
-      background: linear-gradient(90deg, rgba(255,255,255,.95), rgba(255,255,255,.70));
-      border-radius:999px;
-      transition: width .25s ease;
-    }
-    .list{
-      display:flex;
-      flex-direction:column;
-      gap:10px;
-    }
+    .list{display:flex;flex-direction:column;gap:10px;}
     .item{
-      border:1px solid var(--border);
-      border-radius:16px;
-      background: rgba(255,255,255,.86);
-      padding:10px;
+      border:1px solid var(--border);border-radius:16px;background: rgba(255,255,255,.86);padding:10px;
     }
     .item .title{
-      font-weight:900;
-      font-size:13px;
-      display:flex;
-      gap:10px;
-      align-items:center;
-      justify-content:space-between;
+      font-weight:900;font-size:13px;display:flex;gap:10px;align-items:center;justify-content:space-between;
     }
-    .item .meta{
-      margin-top:6px;
-      color:var(--muted);
-      font-size:12px;
-      line-height:1.5;
-    }
+    .item .meta{margin-top:6px;color:var(--muted);font-size:12px;line-height:1.5;}
     .toggle{
-      cursor:pointer;
-      user-select:none;
-      font-size:12px;
-      font-weight:800;
-      color:#3730a3;
-      background: rgba(79,70,229,.10);
-      border:1px solid rgba(79,70,229,.18);
-      padding:6px 10px;
-      border-radius:999px;
+      cursor:pointer;user-select:none;font-size:12px;font-weight:900;color:#3730a3;
+      background: rgba(79,70,229,.10);border:1px solid rgba(79,70,229,.18);
+      padding:6px 10px;border-radius:999px;
+    }
+    .toggle.danger{
+      background: rgba(239,68,68,.10);border-color: rgba(239,68,68,.20);color:#991b1b;
     }
     .small{font-size:12px;color:var(--muted)}
     .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
     .toast{
-      position:fixed;
-      right:16px;
-      bottom:16px;
-      padding:10px 12px;
-      border-radius:16px;
-      background: rgba(15,23,42,.92);
-      color:white;
-      border:1px solid rgba(255,255,255,.12);
-      box-shadow: 0 18px 55px rgba(0,0,0,.25);
-      opacity:0;
-      transform: translateY(10px);
-      transition: all .18s ease;
-      z-index:99;
-      max-width: 360px;
+      position:fixed;right:16px;bottom:16px;padding:10px 12px;border-radius:16px;
+      background: rgba(15,23,42,.92);color:white;border:1px solid rgba(255,255,255,.12);
+      box-shadow: 0 18px 55px rgba(0,0,0,.25);opacity:0;transform: translateY(10px);
+      transition: all .18s ease;z-index:99;max-width: 420px;
     }
     .toast.show{opacity:1; transform: translateY(0)}
     .page{display:none}
     .page.active{display:block}
-    .danger{
-      padding:10px;
-      border-radius:16px;
-      background: rgba(239,68,68,.08);
-      border:1px solid rgba(239,68,68,.20);
-      color:#7f1d1d;
-      font-size:12px;
-      line-height:1.5;
-    }
     details{
-      border:1px solid var(--border);
-      border-radius:16px;
-      background: rgba(255,255,255,.86);
-      padding:10px;
+      border:1px solid var(--border);border-radius:16px;background: rgba(255,255,255,.86);padding:10px;
     }
-    details summary{
-      cursor:pointer;
-      font-weight:900;
-      font-size:13px;
-      list-style:none;
-    }
+    details summary{cursor:pointer;font-weight:900;font-size:13px;list-style:none;}
     details summary::-webkit-details-marker{display:none}
-    .chip{
-      display:inline-flex;
-      padding:6px 10px;
-      border-radius:999px;
-      border:1px solid rgba(79,70,229,.18);
-      background: rgba(79,70,229,.08);
-      color:#3730a3;
+    .table{
+      width:100%;border-collapse:separate;border-spacing:0 10px;
+    }
+    .table th{
+      text-align:left;font-size:12px;color:var(--muted);font-weight:900;padding:0 6px;
+    }
+    .table td{
+      background: rgba(255,255,255,.86);
+      border:1px solid var(--border);
+      padding:10px 8px;
+      border-left:none;border-right:none;
       font-size:12px;
-      font-weight:800;
-      margin-right:8px;
-      margin-top:8px;
+    }
+    .table tr td:first-child{
+      border-left:1px solid var(--border);
+      border-top-left-radius:14px;border-bottom-left-radius:14px;
+    }
+    .table tr td:last-child{
+      border-right:1px solid var(--border);
+      border-top-right-radius:14px;border-bottom-right-radius:14px;
+    }
+    .qopt{display:flex;gap:10px;align-items:flex-start;margin-top:8px;}
+    .qopt input{margin-top:2px;}
+    .scorebox{
+      display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+    }
+    .scorebig{font-size:26px;font-weight:1000;}
+    .print-area{
+      background:white;
+      padding:18px;
+      border-radius:16px;
+      border:1px solid rgba(0,0,0,.08);
+      color:#0f172a;
     }
   </style>
 </head>
@@ -402,20 +214,20 @@
             </svg>
           </div>
           <div>
-            <h1>学习诊断与个性化练习智能体</h1>
-            <div class="sub">测评知识水平 · 推荐资料 · 生成练习 · 课程结构 · 进度跟踪（Local-first）</div>
+            <h1>PPP项目经理能力评估与学习智能体</h1>
+            <div class="sub">岗位IPO任务地图 · 随机诊断题 · 个性化学习计划（PDF） · 练习测评 · 个性化面板 · 资料库</div>
           </div>
         </div>
 
         <div class="head-actions">
           <div class="pill">
-            <label>学生</label>
-            <input id="studentName" placeholder="如：王同学" />
+            <label>姓名</label>
+            <input id="studentName" placeholder="如：张三" />
           </div>
 
           <div class="pill">
-            <label>主题/学科</label>
-            <input id="topic" placeholder="如：初中物理·力学 / 英语写作 / Python" />
+            <label>岗位</label>
+            <div class="hint">PPP项目经理（固定）</div>
           </div>
 
           <div class="pill">
@@ -426,13 +238,7 @@
             </select>
           </div>
 
-          <div class="pill" style="gap:12px;">
-            <label>进度</label>
-            <div class="progress" aria-label="课程进度条"><div class="bar" id="progressBar"></div></div>
-            <div id="progressText" style="font-size:12px; font-weight:900; opacity:.95;">0%</div>
-          </div>
-
-          <button class="btn primary" id="btnExport">导出JSON</button>
+          <button class="btn primary" id="btnExportData">导出数据JSON</button>
           <button class="btn" id="btnReset">重置</button>
         </div>
       </div>
@@ -441,257 +247,298 @@
     <div class="layout">
       <nav>
         <div class="nav-title">导航</div>
-        <button class="navbtn active" data-page="assess"><span>🧪 诊断测评</span></button>
-        <button class="navbtn" data-page="course"><span>🧭 课程结构</span></button>
+        <button class="navbtn active" data-page="ipo"><span>🧭 岗位IPO任务地图</span></button>
+        <button class="navbtn" data-page="diag"><span>🧪 诊断测评</span></button>
+        <button class="navbtn" data-page="plan"><span>🗺️ 个性化学习计划（PDF）</span></button>
         <button class="navbtn" data-page="practice"><span>🏋️ 个性化练习</span></button>
-        <button class="navbtn" data-page="resources"><span>📚 资料库</span></button>
-        <button class="navbtn" data-page="progress"><span>📈 学习进度</span></button>
+        <button class="navbtn" data-page="dash"><span>📈 个性化面板</span></button>
+        <button class="navbtn" data-page="library"><span>📚 资料库</span></button>
+
         <div class="hr"></div>
         <div class="muted">
-          <div style="font-weight:800;">提示</div>
-          <div style="margin-top:6px;">API Key 只存 Vercel 环境变量；前端不会暴露。</div>
-          <div style="margin-top:6px;">所有数据默认保存在浏览器 localStorage，可导出。</div>
+          <div style="font-weight:900;">使用提示</div>
+          <div style="margin-top:6px;">① 先看 IPO 任务地图（知道岗位全貌）</div>
+          <div>② 做一次诊断测评（自动推荐课程）</div>
+          <div>③ 生成学习计划并导出 PDF</div>
+          <div>④ 做练习巩固（只含选择/判断）</div>
+          <div>⑤ 面板看成长曲线</div>
         </div>
       </nav>
 
       <main>
-        <!-- 诊断测评 -->
-        <section class="page active" id="page-assess">
+
+        <!-- 1) IPO任务地图 -->
+        <section class="page active" id="page-ipo">
           <div class="grid">
             <div class="card">
-              <h2>🧪 诊断测评设置</h2>
+              <h2>🧭 项目节点（6类）</h2>
+              <div class="muted">点击某个项目节点 → 展开该节点下工作任务。再点任务可查看 输入/过程/输出 与匹配课程。</div>
+              <div class="hr"></div>
+              <div id="nodeList" class="list"></div>
+            </div>
+            <div class="card">
+              <h2>🎓 课程内容库（与你给的清单 + 自动补全）</h2>
+              <div class="muted">任务如果没有匹配课程，会自动补充“项目经理必备课程”（例如：进度计划/WBS、风险管理、变更与索赔、运营筹划等）。</div>
+              <div class="hr"></div>
+              <div id="coursePreview" class="list"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:14px;">
+            <h2>🧩 工作任务详情</h2>
+            <div id="taskDetail" class="muted">从左侧选择一个项目节点并点击某项工作任务。</div>
+          </div>
+        </section>
+
+        <!-- 2) 诊断测评 -->
+        <section class="page" id="page-diag">
+          <div class="grid">
+            <div class="card">
+              <h2>🧪 生成诊断题（12~15题）</h2>
+              <div class="muted">题目会从资料库的“题库（Question Bank）”优先抽取，并覆盖 6 个项目节点。</div>
+              <div class="hr"></div>
               <div class="row">
                 <div class="field">
-                  <label>学习目标（可选）</label>
-                  <input id="goal" placeholder="如：2周内掌握牛顿第二定律及典型题型" />
+                  <label>题目数量</label>
+                  <select id="diagN">
+                    <option value="12">12</option>
+                    <option value="13" selected>13</option>
+                    <option value="14">14</option>
+                    <option value="15">15</option>
+                  </select>
                 </div>
                 <div class="field">
-                  <label>题目数量</label>
-                  <select id="quizN">
-                    <option value="8">8题（快）</option>
-                    <option value="10" selected>10题（推荐）</option>
-                    <option value="12">12题（更准）</option>
+                  <label>抽题策略</label>
+                  <select id="diagStrategy">
+                    <option value="bank_first" selected>资料库优先（推荐）</option>
+                    <option value="mix">资料库 + AI补充</option>
                   </select>
                 </div>
               </div>
+
               <div class="row" style="margin-top:10px;">
-                <button class="btn2" id="btnGenQuiz">生成诊断题</button>
-                <button class="btn2 ghost" id="btnEvalQuiz">评估并给出建议</button>
-                <span class="small" id="assessHint">先生成题，再填写答案，再评估。</span>
+                <button class="btn2" id="btnGenDiag">生成诊断题</button>
+                <button class="btn2 ghost" id="btnSubmitDiag">提交并评估</button>
+                <span class="small" id="diagHint">先生成题，再作答，再提交。</span>
               </div>
+
               <div class="hr"></div>
-              <div id="assessSummary" class="muted">暂无评估结果。</div>
-              <div class="kpi" id="kpis" style="display:none;">
-                <div class="box">
-                  <div class="t">综合得分</div>
-                  <div class="v" id="kpiScore">-</div>
-                </div>
-                <div class="box">
-                  <div class="t">水平判定</div>
-                  <div class="v" id="kpiLevel">-</div>
-                </div>
-                <div class="box">
-                  <div class="t">关键薄弱点</div>
-                  <div class="v" id="kpiGap">-</div>
-                </div>
-              </div>
+
+              <div id="diagResultBox" class="muted">暂无测评结果。</div>
             </div>
 
             <div class="card">
-              <h2>🧠 这套智能体怎么工作</h2>
+              <h2>🎯 评估输出会包含</h2>
               <div class="muted">
-                <div class="chip">1 诊断题生成</div>
-                <div class="chip">2 学生作答</div>
-                <div class="chip">3 AI评分与证据</div>
-                <div class="chip">4 推荐资料</div>
-                <div class="chip">5 个性化练习</div>
-                <div class="chip">6 自动课程结构</div>
-                <div class="chip">7 进度追踪</div>
-                <div style="margin-top:10px;">
-                  你可以把它当成一个“教学助理”：它不是替代老师，而是把<strong>评估、路径、练习、跟踪</strong>这四件事做成闭环。
-                </div>
+                <div class="badge">综合得分</div>
+                <div class="badge">水平判定</div>
+                <div class="badge">薄弱点（对应工作任务）</div>
+                <div class="badge">建议学习课程（你给的课程清单优先）</div>
+                <div class="badge">下一步行动建议</div>
               </div>
               <div class="hr"></div>
-              <div class="danger">
-                <strong>重要：</strong>AI 评分与推荐依赖模型输出，仍需你做最终教学判断；尤其是资料链接建议在资料库里进行校验或自建推荐清单。
-              </div>
+              <div class="muted">评估会写入“个性化面板”，用于后续学习计划与练习聚焦。</div>
             </div>
           </div>
 
           <div class="card" style="margin-top:14px;">
-            <h2>📝 诊断题与作答</h2>
-            <div class="muted" id="quizMeta">还没有题目。点击“生成诊断题”。</div>
+            <h2>📝 诊断题目（选择/判断）</h2>
+            <div id="diagMeta" class="muted">还没有题目。点击“生成诊断题”。</div>
             <div class="hr"></div>
-            <div id="quizArea" class="list"></div>
-          </div>
-
-          <div class="card" style="margin-top:14px;">
-            <h2>🎯 推荐资料与下一步</h2>
-            <div class="grid">
-              <div class="item">
-                <div class="title">资料推荐（来自资料库优先）</div>
-                <div class="meta" id="recArea">暂无。</div>
-              </div>
-              <div class="item">
-                <div class="title">行动建议（可一键生成课程/练习）</div>
-                <div class="meta" id="nextArea">暂无。</div>
-                <div class="row" style="margin-top:10px;">
-                  <button class="btn2 ghost" id="btnGenCourseFromEval">基于评估生成课程结构</button>
-                  <button class="btn2 ghost" id="btnGenPracticeFromEval">基于薄弱点生成练习</button>
-                </div>
-              </div>
-            </div>
+            <div id="diagArea" class="list"></div>
           </div>
         </section>
 
-        <!-- 课程结构 -->
-        <section class="page" id="page-course">
+        <!-- 3) 学习计划 + PDF -->
+        <section class="page" id="page-plan">
           <div class="card">
-            <h2>🧭 课程结构生成</h2>
+            <h2>🗺️ 个性化学习计划（基于“诊断评估”）</h2>
+            <div class="muted">点击“生成学习计划”后，会输出：学习内容、关联工作任务、优先级、建议完成时间，并支持导出 PDF。</div>
+            <div class="hr"></div>
             <div class="row">
               <div class="field">
-                <label>周期（周）</label>
-                <select id="weeks">
-                  <option value="2">2</option>
-                  <option value="4" selected>4</option>
-                  <option value="6">6</option>
-                  <option value="8">8</option>
-                  <option value="12">12</option>
+                <label>计划周期（天）</label>
+                <select id="planDays">
+                  <option value="14">14</option>
+                  <option value="21" selected>21</option>
+                  <option value="30">30</option>
+                  <option value="45">45</option>
                 </select>
               </div>
               <div class="field">
-                <label>每周学习时长（小时）</label>
-                <select id="hoursPerWeek">
-                  <option value="2">2</option>
-                  <option value="4" selected>4</option>
-                  <option value="6">6</option>
-                  <option value="8">8</option>
+                <label>强度</label>
+                <select id="planIntensity">
+                  <option value="low">低（每周2次）</option>
+                  <option value="mid" selected>中（每周3~4次）</option>
+                  <option value="high">高（每周5次）</option>
                 </select>
               </div>
               <div class="field">
-                <label>约束（可选）</label>
-                <input id="constraints" placeholder="如：以题型训练为主；不要超纲；以概念图方式复盘" />
+                <label>备注（可选）</label>
+                <input id="planNote" placeholder="如：以谈判与变更控制为重点；偏实操；要模板与话术" />
               </div>
             </div>
+
             <div class="row" style="margin-top:10px;">
-              <button class="btn2" id="btnGenCourse">生成/更新课程结构</button>
-              <button class="btn2 ghost" id="btnExpandCourse">一键展开详细课时</button>
-              <span class="small">生成后可勾选完成，自动更新进度条。</span>
+              <button class="btn2" id="btnGenPlan">生成学习计划</button>
+              <button class="btn2 ghost" id="btnExportPDF">导出PDF</button>
+              <span class="small" id="planHint">需先完成一次“诊断测评”。</span>
             </div>
           </div>
 
           <div class="card" style="margin-top:14px;">
-            <h2>📘 课程结构（可勾选完成）</h2>
-            <div id="courseArea" class="list">
-              <div class="muted">暂无课程结构。先生成。</div>
-            </div>
+            <h2>📋 学习计划（可编辑/可勾选完成）</h2>
+            <div id="planArea" class="muted">暂无计划。先完成诊断测评并生成。</div>
+          </div>
+
+          <!-- Hidden/print area for PDF -->
+          <div style="position:absolute;left:-99999px;top:-99999px;width:980px;">
+            <div id="pdfArea" class="print-area"></div>
           </div>
         </section>
 
-        <!-- 个性化练习 -->
+        <!-- 4) 个性化练习 -->
         <section class="page" id="page-practice">
           <div class="card">
-            <h2>🏋️ 个性化练习生成</h2>
+            <h2>🏋️ 个性化练习（只含：单选/多选/判断）</h2>
+            <div class="muted">练习聚焦下拉菜单来自“学习计划”的学习内容与关联任务。完成后提交可得到得分与解析，并写入成长曲线。</div>
+            <div class="hr"></div>
+
             <div class="row">
               <div class="field">
-                <label>练习聚焦（默认：来自评估薄弱点）</label>
-                <input id="practiceFocus" placeholder="如：受力分析、自由体图、单位换算、写作结构" />
+                <label>练习聚焦（来自学习计划）</label>
+                <select id="practiceFocusSel"></select>
               </div>
               <div class="field">
                 <label>数量</label>
                 <select id="practiceN">
-                  <option value="6">6</option>
                   <option value="8" selected>8</option>
                   <option value="10">10</option>
+                  <option value="12">12</option>
                 </select>
               </div>
               <div class="field">
-                <label>难度微调</label>
-                <select id="practiceDifficulty">
-                  <option value="auto" selected>自动（随水平）</option>
+                <label>难度</label>
+                <select id="practiceDiff">
+                  <option value="auto" selected>自动</option>
                   <option value="easy">偏基础</option>
                   <option value="hard">偏挑战</option>
                 </select>
               </div>
             </div>
+
             <div class="row" style="margin-top:10px;">
               <button class="btn2" id="btnGenPractice">生成练习</button>
-              <button class="btn2 ghost" id="btnClearPractice">清空练习</button>
-              <span class="small">每题支持“显示解析/标记完成”，完成度会计入进度日志。</span>
+              <button class="btn2 ghost" id="btnSubmitPractice">提交并评分</button>
+              <span class="small" id="practiceHint">需要先生成练习。</span>
             </div>
+
+            <div class="hr"></div>
+            <div id="practiceScoreBox" class="muted">暂无练习得分。</div>
           </div>
 
           <div class="card" style="margin-top:14px;">
-            <h2>🧩 练习列表</h2>
-            <div id="practiceArea" class="list">
-              <div class="muted">暂无练习。点击生成。</div>
+            <h2>🧩 练习题（做完提交后可看解析）</h2>
+            <div id="practiceArea" class="list"></div>
+          </div>
+        </section>
+
+        <!-- 5) 个性化面板 -->
+        <section class="page" id="page-dash">
+          <div class="grid">
+            <div class="card">
+              <h2>📊 诊断测评记录</h2>
+              <div class="muted">显示每次得分 + 一句话简评（自动生成）。</div>
+              <div class="hr"></div>
+              <div id="diagHistory" class="list"></div>
+            </div>
+
+            <div class="card">
+              <h2>📈 练习成长曲线</h2>
+              <div class="muted">显示每次练习得分曲线。</div>
+              <div class="hr"></div>
+              <canvas id="practiceChart" height="200"></canvas>
+              <div class="hr"></div>
+              <div id="practiceHistory" class="list"></div>
             </div>
           </div>
         </section>
 
-        <!-- 资料库 -->
-        <section class="page" id="page-resources">
+        <!-- 6) 资料库 -->
+        <section class="page" id="page-library">
           <div class="grid">
             <div class="card">
-              <h2>📚 资料库（可自建，推荐时优先从这里选）</h2>
+              <h2>📚 资料库（默认资料 + 你可增补）</h2>
+              <div class="muted">诊断题优先从资料库的题库抽取；资料本身也会在评估建议中被引用。</div>
+              <div class="hr"></div>
+
               <div class="row">
                 <div class="field">
-                  <label>标题</label>
-                  <input id="resTitle" placeholder="如：Khan Academy - Forces" />
+                  <label>资料标题</label>
+                  <input id="resTitle" placeholder="如：PPP项目合规与操作要点" />
                 </div>
                 <div class="field">
                   <label>链接</label>
                   <input id="resUrl" placeholder="https://..." />
                 </div>
               </div>
+
               <div class="row" style="margin-top:10px;">
                 <div class="field">
                   <label>标签（逗号分隔）</label>
-                  <input id="resTags" placeholder="如：力学,受力分析,初中" />
+                  <input id="resTags" placeholder="如：PPP,合同,测算,融资,变更" />
                 </div>
                 <div class="field">
-                  <label>适用水平</label>
-                  <select id="resLevel">
-                    <option value="beginner">入门</option>
-                    <option value="intermediate" selected>进阶</option>
-                    <option value="advanced">高阶</option>
-                  </select>
+                  <label>关联任务（可选）</label>
+                  <select id="resTask"></select>
                 </div>
               </div>
+
               <div class="row" style="margin-top:10px;">
-                <button class="btn2" id="btnAddRes">添加到资料库</button>
-                <button class="btn2 ghost" id="btnSeedRes">恢复默认资料</button>
+                <button class="btn2" id="btnAddRes">添加资料</button>
+                <button class="btn2 ghost" id="btnRestoreDefaults">恢复默认资料</button>
               </div>
-              <div class="muted" style="margin-top:10px;">建议你把“你认可的资料”沉淀在这里，AI 推荐会更稳定、可控。</div>
+
+              <div class="hr"></div>
+              <details>
+                <summary>🧠（可选）为资料新增 1 道题（用于抽题）</summary>
+                <div class="row" style="margin-top:10px;">
+                  <div class="field">
+                    <label>题目类型</label>
+                    <select id="qType">
+                      <option value="single">单选</option>
+                      <option value="multi">多选</option>
+                      <option value="tf">判断</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>关联节点</label>
+                    <select id="qNode"></select>
+                  </div>
+                </div>
+                <div class="field" style="margin-top:10px;">
+                  <label>题干</label>
+                  <textarea id="qStem" placeholder="输入题目..."></textarea>
+                </div>
+
+                <div id="qOptionsBox" class="row" style="margin-top:10px;"></div>
+
+                <div class="row" style="margin-top:10px;">
+                  <button class="btn2 ghost" id="btnAddQuestion">保存这道题</button>
+                  <span class="small">提示：单选/多选需填写选项与正确答案；判断只需选择对/错。</span>
+                </div>
+              </details>
             </div>
 
             <div class="card">
               <h2>🗂 当前资料库</h2>
               <div id="resArea" class="list"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- 学习进度 -->
-        <section class="page" id="page-progress">
-          <div class="grid">
-            <div class="card">
-              <h2>📈 进度概览</h2>
-              <div id="progressOverview" class="muted">暂无。</div>
               <div class="hr"></div>
-              <div class="row">
-                <button class="btn2 ghost" id="btnImport">导入JSON</button>
-                <input type="file" id="importFile" accept="application/json" style="display:none"/>
-                <span class="small">用于跨设备迁移或备份。</span>
-              </div>
-            </div>
-
-            <div class="card">
-              <h2>🕒 学习日志</h2>
-              <div id="logArea" class="list"></div>
+              <div class="muted">当前题库数量：<span id="qCount" class="mono"></span></div>
             </div>
           </div>
         </section>
+
       </main>
     </div>
   </div>
@@ -699,55 +546,12 @@
   <div class="toast" id="toast"></div>
 
 <script>
-/** ---------------------------
- *  Local-first state
- * --------------------------- */
-const LS_KEY = "leo_learning_agent_v1";
+/** =========================
+ *  Storage
+ * ========================= */
+const LS_KEY = "pm_ppp_agent_v2";
 const nowISO = () => new Date().toISOString();
 const uid = () => Math.random().toString(16).slice(2) + "-" + Date.now().toString(16);
-
-const DEFAULT_RESOURCES = [
-  { id: "res_khan_forces", title: "Khan Academy - Forces and Newton's laws", url: "https://www.khanacademy.org/science/physics/forces-newtons-laws", tags: ["physics","力学","牛顿定律"], level: "beginner" },
-  { id: "res_khan_vectors", title: "Khan Academy - Vectors", url: "https://www.khanacademy.org/math/linear-algebra/vectors-and-spaces", tags: ["math","向量"], level: "intermediate" },
-  { id: "res_mit_ocw_mech", title: "MIT OCW - Classical Mechanics", url: "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/", tags: ["physics","mechanics","经典力学"], level: "advanced" },
-  { id: "res_purdue_owl", title: "Purdue OWL - Academic Writing", url: "https://owl.purdue.edu/owl/general_writing/index.html", tags: ["english","writing","写作"], level: "beginner" },
-  { id: "res_mdnt", title: "MDN - JavaScript Guide", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide", tags: ["coding","javascript"], level: "beginner" }
-];
-
-const loadState = () => {
-  try{
-    const raw = localStorage.getItem(LS_KEY);
-    if(!raw) return null;
-    return JSON.parse(raw);
-  }catch(e){
-    return null;
-  }
-};
-
-const saveState = (s) => localStorage.setItem(LS_KEY, JSON.stringify(s));
-
-const initState = () => ({
-  profile: {
-    studentName: "",
-    topic: "",
-    goal: "",
-    model: "deepseek-chat"
-  },
-  resources: DEFAULT_RESOURCES,
-  quiz: null,          // {title, topic, questions:[...], createdAt}
-  answers: {},         // {questionId: "answer"}
-  evaluation: null,    // AI eval json
-  course: null,        // AI course json
-  courseProgress: {},  // {lessonId: true}
-  practice: [],        // list of sets
-  logs: []             // {time, type, detail}
-});
-
-let state = loadState() || initState();
-
-/** ---------------------------
- *  UI helpers
- * --------------------------- */
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
@@ -758,673 +562,6 @@ function toast(msg){
   setTimeout(()=>el.classList.remove("show"), 2200);
 }
 
-function addLog(type, detail){
-  state.logs.unshift({ time: nowISO(), type, detail });
-  state.logs = state.logs.slice(0, 200);
-  saveState(state);
-  renderAll();
-}
-
-/** ---------------------------
- *  DeepSeek API (via Vercel serverless proxy)
- * --------------------------- */
-async function callAgent(task, payload){
-  const res = await fetch("/api/deepseek", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      task,
-      payload,
-      model: state.profile.model || "deepseek-chat"
-    })
-  });
-  const data = await res.json().catch(()=> ({}));
-  if(!res.ok){
-    const msg = data?.error || ("请求失败：" + res.status);
-    throw new Error(msg);
-  }
-  return data;
-}
-
-/** ---------------------------
- *  Rendering
- * --------------------------- */
-function computeProgress(){
-  if(!state.course?.course?.modules) return 0;
-  let total = 0, done = 0;
-  for(const m of state.course.course.modules){
-    for(const l of (m.lessons || [])){
-      total++;
-      if(state.courseProgress[l.id]) done++;
-    }
-  }
-  if(total === 0) return 0;
-  return Math.round((done / total) * 100);
-}
-
-function renderHeader(){
-  $("#studentName").value = state.profile.studentName || "";
-  $("#topic").value = state.profile.topic || "";
-  $("#goal").value = state.profile.goal || "";
-  $("#model").value = state.profile.model || "deepseek-chat";
-
-  const p = computeProgress();
-  $("#progressBar").style.width = p + "%";
-  $("#progressText").textContent = p + "%";
-}
-
-function renderAssess(){
-  const quizMeta = $("#quizMeta");
-  const quizArea = $("#quizArea");
-  quizArea.innerHTML = "";
-
-  if(!state.quiz){
-    quizMeta.textContent = "还没有题目。点击“生成诊断题”。";
-  }else{
-    quizMeta.innerHTML = `题目：<strong>${escapeHtml(state.quiz.title)}</strong> · ${escapeHtml(state.quiz.topic)} · 生成时间：<span class="mono">${new Date(state.quiz.createdAt).toLocaleString()}</span>`;
-    for(const q of state.quiz.questions){
-      const wrap = document.createElement("div");
-      wrap.className = "item";
-      wrap.innerHTML = `
-        <div class="title">
-          <div><span class="badge">${escapeHtml(q.type)}</span> ${escapeHtml(q.stem)}</div>
-          <div class="small mono">#${escapeHtml(q.id)}</div>
-        </div>
-        <div class="meta" id="q_${q.id}"></div>
-      `;
-      const meta = wrap.querySelector(`#q_${cssSafe(q.id)}`);
-
-      // render input
-      const cur = state.answers[q.id] ?? "";
-      if(q.type === "mcq" && Array.isArray(q.choices)){
-        const choices = q.choices.map((c,idx)=>{
-          const cid = `c_${q.id}_${idx}`;
-          const checked = (cur === c) ? "checked" : "";
-          return `
-            <div style="margin-top:8px;">
-              <label style="display:flex; gap:10px; align-items:flex-start; cursor:pointer;">
-                <input type="radio" name="mcq_${escapeAttr(q.id)}" value="${escapeAttr(c)}" ${checked} />
-                <div>${escapeHtml(c)}</div>
-              </label>
-            </div>
-          `;
-        }).join("");
-        meta.innerHTML = choices;
-        meta.addEventListener("change", (e)=>{
-          if(e.target?.name === `mcq_${q.id}`){
-            state.answers[q.id] = e.target.value;
-            saveState(state);
-          }
-        });
-      }else{
-        meta.innerHTML = `
-          <textarea placeholder="输入你的答案（尽量写出推导/理由）" data-qid="${escapeAttr(q.id)}">${escapeHtml(cur)}</textarea>
-        `;
-        meta.querySelector("textarea").addEventListener("input", (e)=>{
-          state.answers[q.id] = e.target.value;
-          saveState(state);
-        });
-      }
-
-      quizArea.appendChild(wrap);
-    }
-  }
-
-  // Evaluation summary
-  const sum = $("#assessSummary");
-  const kpis = $("#kpis");
-  const recArea = $("#recArea");
-  const nextArea = $("#nextArea");
-
-  if(!state.evaluation){
-    sum.textContent = "暂无评估结果。";
-    kpis.style.display = "none";
-    recArea.textContent = "暂无。";
-    nextArea.textContent = "暂无。";
-  }else{
-    const ev = state.evaluation;
-    kpis.style.display = "grid";
-    $("#kpiScore").textContent = (ev.overall_score ?? "-");
-    $("#kpiLevel").textContent = (ev.level ?? "-");
-    $("#kpiGap").textContent = (ev.gaps?.[0]?.area ?? "-");
-
-    const badge = scoreBadge(ev.overall_score);
-    sum.innerHTML = `
-      <div class="row" style="gap:10px; margin-bottom:8px;">
-        <span class="badge ${badge.cls}">${badge.text}</span>
-        <span class="badge">建议节奏：${escapeHtml(ev.suggested_pace || "每周2~4次")}</span>
-      </div>
-      <div class="muted">${escapeHtml(ev.summary || "（无摘要）")}</div>
-    `;
-
-    // Recommended resources (prefer library matches)
-    if(Array.isArray(ev.recommended_resources) && ev.recommended_resources.length){
-      recArea.innerHTML = ev.recommended_resources.map(r=>{
-        const url = r.url ? `<a href="${escapeAttr(r.url)}" target="_blank" rel="noopener"><span class="toggle">打开</span></a>` : "";
-        return `<div style="margin-top:8px;">
-          <strong>${escapeHtml(r.title || "资料")}</strong> ${url}
-          <div class="small">${escapeHtml(r.why || "")}</div>
-        </div>`;
-      }).join("");
-    }else{
-      recArea.textContent = "暂无。";
-    }
-
-    // Next steps
-    const steps = ev.next_steps || [];
-    nextArea.innerHTML = `
-      <div>${(steps.length ? steps.map(s=>`• ${escapeHtml(s)}`).join("<br>") : "暂无。")}</div>
-      <div style="margin-top:10px;" class="small">薄弱点：${escapeHtml((ev.gaps||[]).map(g=>g.area).slice(0,5).join("、") || "未识别")}</div>
-    `;
-  }
-}
-
-function renderCourse(){
-  const area = $("#courseArea");
-  area.innerHTML = "";
-
-  if(!state.course?.course?.modules){
-    area.innerHTML = `<div class="muted">暂无课程结构。先生成。</div>`;
-    return;
-  }
-
-  const c = state.course.course;
-  const head = document.createElement("div");
-  head.className = "item";
-  head.innerHTML = `
-    <div class="title">
-      <div>${escapeHtml(c.title || "课程结构")}</div>
-      <div class="small">${escapeHtml(c.goal || "")}</div>
-    </div>
-    <div class="meta">${escapeHtml(c.overview || "")}</div>
-  `;
-  area.appendChild(head);
-
-  for(const m of c.modules){
-    const mod = document.createElement("details");
-    mod.open = false;
-    mod.innerHTML = `
-      <summary>${escapeHtml(m.title)} <span class="small">（${(m.lessons||[]).length} 课时）</span></summary>
-      <div class="meta" style="margin-top:8px;">${escapeHtml(m.objective || "")}</div>
-      <div style="margin-top:10px;" id="mod_${cssSafe(m.id)}"></div>
-    `;
-    const list = mod.querySelector(`#mod_${cssSafe(m.id)}`);
-
-    for(const l of (m.lessons || [])){
-      const checked = state.courseProgress[l.id] ? "checked" : "";
-      const row = document.createElement("div");
-      row.className = "item";
-      row.style.marginTop = "10px";
-      row.innerHTML = `
-        <div class="title">
-          <label style="display:flex; gap:10px; align-items:flex-start; cursor:pointer;">
-            <input type="checkbox" data-lesson="${escapeAttr(l.id)}" ${checked} />
-            <div>
-              <div>${escapeHtml(l.title)}</div>
-              <div class="small">${escapeHtml(l.objective || "")}</div>
-            </div>
-          </label>
-          <span class="badge">${escapeHtml((l.estimated_minutes ?? 30) + " min")}</span>
-        </div>
-        ${l.checkpoint ? `<div class="meta"><strong>Checkpoint：</strong>${escapeHtml(l.checkpoint)}</div>` : ``}
-      `;
-      row.querySelector("input[type=checkbox]").addEventListener("change",(e)=>{
-        state.courseProgress[l.id] = !!e.target.checked;
-        saveState(state);
-        renderHeader();
-        renderProgress();
-        addLog("lesson", `${l.title} => ${e.target.checked ? "完成" : "取消完成"}`);
-      });
-      list.appendChild(row);
-    }
-
-    area.appendChild(mod);
-  }
-}
-
-function renderPractice(){
-  const area = $("#practiceArea");
-  area.innerHTML = "";
-
-  if(!state.practice.length){
-    area.innerHTML = `<div class="muted">暂无练习。点击生成。</div>`;
-    return;
-  }
-
-  for(const set of state.practice){
-    const box = document.createElement("details");
-    box.open = false;
-    box.innerHTML = `
-      <summary>${escapeHtml(set.title || "练习")} <span class="small">（${(set.items||[]).length} 题）</span></summary>
-      <div class="meta" style="margin-top:8px;">聚焦：${escapeHtml(set.focus || "")} · 难度：${escapeHtml(set.level || "auto")}</div>
-      <div style="margin-top:10px;" id="set_${cssSafe(set.id)}"></div>
-    `;
-    const list = box.querySelector(`#set_${cssSafe(set.id)}`);
-
-    for(const it of (set.items||[])){
-      const doneKey = `practice_done_${set.id}_${it.id}`;
-      const done = !!state.courseProgress[doneKey]; // reuse courseProgress store
-      const card = document.createElement("div");
-      card.className = "item";
-      card.innerHTML = `
-        <div class="title">
-          <div>${escapeHtml(it.question)}</div>
-          <button class="toggle" data-toggle="${escapeAttr(it.id)}">显示解析</button>
-        </div>
-        <div class="meta" style="margin-top:8px;">
-          <div class="small">提示：${escapeHtml((it.hints||[]).join(" / ") || "无")}</div>
-          <div id="ans_${cssSafe(it.id)}" style="display:none; margin-top:10px;">
-            <div><strong>参考答案：</strong>${escapeHtml(it.answer || "")}</div>
-            <div class="small" style="margin-top:6px;">步骤/要点：${escapeHtml((it.steps||[]).join(" → ") || "")}</div>
-            ${it.rubric ? `<div class="small" style="margin-top:6px;"><strong>评分点：</strong>${escapeHtml(it.rubric)}</div>` : ``}
-          </div>
-          <div class="row" style="margin-top:10px;">
-            <button class="btn2 ghost" data-done="${escapeAttr(doneKey)}">${done ? "已完成 ✅" : "标记完成"}</button>
-          </div>
-        </div>
-      `;
-      card.querySelector(`[data-toggle="${cssSafe(it.id)}"]`).addEventListener("click", ()=>{
-        const el = card.querySelector(`#ans_${cssSafe(it.id)}`);
-        const isShow = el.style.display !== "none";
-        el.style.display = isShow ? "none" : "block";
-      });
-      card.querySelector(`[data-done="${cssSafe(doneKey)}"]`).addEventListener("click", ()=>{
-        state.courseProgress[doneKey] = true;
-        saveState(state);
-        toast("已记录完成");
-        renderHeader();
-        renderProgress();
-        addLog("practice", `完成练习：${it.id}`);
-        renderPractice();
-      });
-
-      list.appendChild(card);
-    }
-
-    area.appendChild(box);
-  }
-}
-
-function renderResources(){
-  const area = $("#resArea");
-  area.innerHTML = "";
-
-  const list = (state.resources || []);
-  if(!list.length){
-    area.innerHTML = `<div class="muted">资料库为空。</div>`;
-    return;
-  }
-
-  for(const r of list){
-    const it = document.createElement("div");
-    it.className = "item";
-    it.innerHTML = `
-      <div class="title">
-        <div>${escapeHtml(r.title)}</div>
-        <div class="row" style="gap:8px;">
-          <span class="badge">${escapeHtml(r.level)}</span>
-          <a href="${escapeAttr(r.url)}" target="_blank" rel="noopener"><span class="toggle">打开</span></a>
-          <span class="toggle" data-del="${escapeAttr(r.id)}" style="background:rgba(239,68,68,.10); border-color:rgba(239,68,68,.20); color:#991b1b;">删除</span>
-        </div>
-      </div>
-      <div class="meta">标签：${escapeHtml((r.tags||[]).join("、"))}</div>
-    `;
-    it.querySelector(`[data-del="${cssSafe(r.id)}"]`).addEventListener("click", ()=>{
-      state.resources = state.resources.filter(x=>x.id !== r.id);
-      saveState(state);
-      renderResources();
-      toast("已删除");
-    });
-    area.appendChild(it);
-  }
-}
-
-function renderProgress(){
-  const ov = $("#progressOverview");
-  const p = computeProgress();
-  const name = state.profile.studentName || "（未命名学生）";
-  const topic = state.profile.topic || "（未设置主题）";
-  const logs = state.logs || [];
-  const last = logs[0];
-
-  ov.innerHTML = `
-    <div class="row" style="gap:10px;">
-      <span class="badge">${escapeHtml(name)}</span>
-      <span class="badge">${escapeHtml(topic)}</span>
-      <span class="badge ${p>=70?'ok':(p>=35?'warn':'bad')}">课程完成度：${p}%</span>
-    </div>
-    <div style="margin-top:10px;" class="muted">
-      最近一次记录：${last ? `${escapeHtml(last.type)} · ${escapeHtml(last.detail)} · ${new Date(last.time).toLocaleString()}` : "暂无"}
-    </div>
-  `;
-
-  const logArea = $("#logArea");
-  logArea.innerHTML = "";
-  if(!logs.length){
-    logArea.innerHTML = `<div class="muted">暂无日志。</div>`;
-  }else{
-    for(const x of logs.slice(0, 60)){
-      const it = document.createElement("div");
-      it.className = "item";
-      it.innerHTML = `
-        <div class="title">
-          <div>${escapeHtml(x.type)}</div>
-          <div class="small mono">${new Date(x.time).toLocaleString()}</div>
-        </div>
-        <div class="meta">${escapeHtml(x.detail)}</div>
-      `;
-      logArea.appendChild(it);
-    }
-  }
-}
-
-function renderAll(){
-  renderHeader();
-  renderAssess();
-  renderCourse();
-  renderPractice();
-  renderResources();
-  renderProgress();
-}
-
-/** ---------------------------
- *  Navigation
- * --------------------------- */
-$$(".navbtn").forEach(btn=>{
-  btn.addEventListener("click", ()=>{
-    $$(".navbtn").forEach(b=>b.classList.remove("active"));
-    btn.classList.add("active");
-    const page = btn.dataset.page;
-    $$(".page").forEach(p=>p.classList.remove("active"));
-    $(`#page-${page}`).classList.add("active");
-  });
-});
-
-/** ---------------------------
- *  Events: profile
- * --------------------------- */
-$("#studentName").addEventListener("input",(e)=>{
-  state.profile.studentName = e.target.value;
-  saveState(state);
-  renderHeader();
-});
-$("#topic").addEventListener("input",(e)=>{
-  state.profile.topic = e.target.value;
-  saveState(state);
-});
-$("#goal").addEventListener("input",(e)=>{
-  state.profile.goal = e.target.value;
-  saveState(state);
-});
-$("#model").addEventListener("change",(e)=>{
-  state.profile.model = e.target.value;
-  saveState(state);
-  toast("模型已切换");
-});
-
-/** ---------------------------
- *  Actions: Quiz generation + evaluation
- * --------------------------- */
-$("#btnGenQuiz").addEventListener("click", async ()=>{
-  const topic = (state.profile.topic || "").trim();
-  if(!topic){ toast("请先填写主题/学科"); return; }
-
-  $("#assessHint").textContent = "正在生成诊断题...";
-  try{
-    const n = parseInt($("#quizN").value, 10);
-    const goal = (state.profile.goal || "").trim();
-    const data = await callAgent("generate_diagnostic", { topic, goal, n });
-    state.quiz = {
-      ...data.quiz,
-      createdAt: nowISO()
-    };
-    state.answers = {};
-    state.evaluation = null;
-    saveState(state);
-    addLog("quiz", `生成诊断题：${state.quiz.title || topic}（${n}题）`);
-    toast("题目已生成");
-  }catch(err){
-    console.error(err);
-    toast(err.message || "生成失败");
-  }finally{
-    $("#assessHint").textContent = "先生成题，再填写答案，再评估。";
-    renderAll();
-  }
-});
-
-$("#btnEvalQuiz").addEventListener("click", async ()=>{
-  if(!state.quiz){ toast("请先生成诊断题"); return; }
-  const topic = (state.profile.topic || "").trim();
-  if(!topic){ toast("请先填写主题/学科"); return; }
-
-  // ensure answers exist
-  const unanswered = state.quiz.questions.filter(q => !(state.answers[q.id] && String(state.answers[q.id]).trim()));
-  if(unanswered.length){
-    toast(`还有 ${unanswered.length} 题未作答（可先随意写出思路也行）`);
-    return;
-  }
-
-  $("#assessHint").textContent = "正在评估...";
-  try{
-    const resources = state.resources || [];
-    const data = await callAgent("evaluate_diagnostic", {
-      topic,
-      goal: (state.profile.goal || "").trim(),
-      quiz: state.quiz,
-      answers: state.answers,
-      resource_library: resources
-    });
-    state.evaluation = data.evaluation;
-    saveState(state);
-    addLog("evaluation", `完成评估：得分 ${state.evaluation.overall_score}，水平 ${state.evaluation.level}`);
-    toast("评估完成");
-  }catch(err){
-    console.error(err);
-    toast(err.message || "评估失败");
-  }finally{
-    $("#assessHint").textContent = "先生成题，再填写答案，再评估。";
-    renderAll();
-  }
-});
-
-$("#btnGenCourseFromEval").addEventListener("click", async ()=>{
-  if(!state.evaluation){ toast("请先完成评估"); return; }
-  $$(".navbtn").find(b=>b.dataset.page==="course")?.click();
-  toast("已跳转到课程结构页（可直接点生成）");
-});
-
-$("#btnGenPracticeFromEval").addEventListener("click", async ()=>{
-  if(!state.evaluation){ toast("请先完成评估"); return; }
-  const gaps = (state.evaluation.gaps || []).map(g=>g.area).slice(0,4).join("、");
-  $("#practiceFocus").value = gaps;
-  state._practiceFocusTemp = gaps;
-  $$(".navbtn").find(b=>b.dataset.page==="practice")?.click();
-  toast("已带入薄弱点到练习聚焦");
-});
-
-/** ---------------------------
- *  Actions: Course generation
- * --------------------------- */
-$("#btnGenCourse").addEventListener("click", async ()=>{
-  const topic = (state.profile.topic || "").trim();
-  if(!topic){ toast("请先填写主题/学科"); return; }
-
-  const weeks = parseInt($("#weeks").value, 10);
-  const hoursPerWeek = parseInt($("#hoursPerWeek").value, 10);
-  const constraints = ($("#constraints").value || "").trim();
-
-  toast("正在生成课程结构...");
-  try{
-    const evaluation = state.evaluation || null;
-    const data = await callAgent("generate_course", {
-      topic,
-      goal: (state.profile.goal || "").trim(),
-      weeks,
-      hoursPerWeek,
-      constraints,
-      evaluation
-    });
-    state.course = data.course_plan;
-    // initialize lesson ids
-    if(state.course?.course?.modules){
-      for(const m of state.course.course.modules){
-        for(const l of (m.lessons||[])){
-          if(!l.id) l.id = uid();
-        }
-        if(!m.id) m.id = uid();
-      }
-    }
-    saveState(state);
-    addLog("course", `生成课程结构：${weeks}周 × ${hoursPerWeek}h/周`);
-    toast("课程结构已生成");
-  }catch(err){
-    console.error(err);
-    toast(err.message || "生成失败");
-  }finally{
-    renderAll();
-  }
-});
-
-$("#btnExpandCourse").addEventListener("click", async ()=>{
-  if(!state.course){ toast("请先生成课程结构"); return; }
-  toast("正在细化课时...");
-  try{
-    const data = await callAgent("expand_course", {
-      course_plan: state.course,
-      topic: (state.profile.topic || "").trim(),
-      goal: (state.profile.goal || "").trim()
-    });
-    state.course = data.course_plan;
-    saveState(state);
-    addLog("course", "细化课时结构");
-    toast("已细化");
-  }catch(err){
-    console.error(err);
-    toast(err.message || "细化失败");
-  }finally{
-    renderAll();
-  }
-});
-
-/** ---------------------------
- *  Actions: Practice generation
- * --------------------------- */
-$("#btnGenPractice").addEventListener("click", async ()=>{
-  const topic = (state.profile.topic || "").trim();
-  if(!topic){ toast("请先填写主题/学科"); return; }
-
-  const focus = ($("#practiceFocus").value || state._practiceFocusTemp || "").trim()
-    || ((state.evaluation?.gaps || []).map(g=>g.area).slice(0,4).join("、"));
-  if(!focus){ toast("请填写练习聚焦或先做评估"); return; }
-
-  const n = parseInt($("#practiceN").value, 10);
-  const difficulty = $("#practiceDifficulty").value;
-  toast("正在生成练习...");
-  try{
-    const data = await callAgent("generate_practice", {
-      topic,
-      focus,
-      n,
-      difficulty,
-      level_hint: state.evaluation?.level || "auto"
-    });
-    const set = data.practice_set;
-    set.id = set.id || uid();
-    state.practice.unshift(set);
-    state.practice = state.practice.slice(0, 12);
-    saveState(state);
-    addLog("practice", `生成练习：${focus}（${n}题）`);
-    toast("练习已生成");
-  }catch(err){
-    console.error(err);
-    toast(err.message || "生成失败");
-  }finally{
-    renderAll();
-  }
-});
-
-$("#btnClearPractice").addEventListener("click", ()=>{
-  state.practice = [];
-  saveState(state);
-  addLog("practice", "清空练习");
-  toast("已清空");
-  renderAll();
-});
-
-/** ---------------------------
- *  Actions: Resource library
- * --------------------------- */
-$("#btnAddRes").addEventListener("click", ()=>{
-  const title = ($("#resTitle").value || "").trim();
-  const url = ($("#resUrl").value || "").trim();
-  const tags = ($("#resTags").value || "").split(",").map(x=>x.trim()).filter(Boolean);
-  const level = $("#resLevel").value;
-
-  if(!title || !url){ toast("请填写标题与链接"); return; }
-  const id = "res_" + uid();
-  state.resources.unshift({id, title, url, tags, level});
-  state.resources = state.resources.slice(0, 200);
-  saveState(state);
-  addLog("resource", `新增资料：${title}`);
-  toast("已添加");
-  $("#resTitle").value = "";
-  $("#resUrl").value = "";
-  $("#resTags").value = "";
-  renderResources();
-});
-
-$("#btnSeedRes").addEventListener("click", ()=>{
-  state.resources = DEFAULT_RESOURCES.slice();
-  saveState(state);
-  addLog("resource", "恢复默认资料库");
-  toast("已恢复默认");
-  renderResources();
-});
-
-/** ---------------------------
- *  Export / Import / Reset
- * --------------------------- */
-$("#btnExport").addEventListener("click", ()=>{
-  const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `learning-agent-${(state.profile.studentName||"student").replaceAll(" ","_")}.json`;
-  a.click();
-  URL.revokeObjectURL(a.href);
-  toast("已导出");
-});
-
-$("#btnImport").addEventListener("click", ()=> $("#importFile").click());
-
-$("#importFile").addEventListener("change", async (e)=>{
-  const file = e.target.files?.[0];
-  if(!file) return;
-  const txt = await file.text();
-  try{
-    const obj = JSON.parse(txt);
-    state = obj;
-    saveState(state);
-    toast("已导入");
-    renderAll();
-  }catch(err){
-    toast("导入失败：JSON不合法");
-  }finally{
-    e.target.value = "";
-  }
-});
-
-$("#btnReset").addEventListener("click", ()=>{
-  if(!confirm("确定重置？（会清空本地数据）")) return;
-  localStorage.removeItem(LS_KEY);
-  state = initState();
-  saveState(state);
-  toast("已重置");
-  renderAll();
-});
-
-/** ---------------------------
- *  Utils
- * --------------------------- */
 function escapeHtml(s){
   return String(s ?? "")
     .replaceAll("&","&amp;")
@@ -1436,18 +573,1635 @@ function escapeHtml(s){
 function escapeAttr(s){ return escapeHtml(s).replaceAll("\n"," "); }
 function cssSafe(s){ return String(s ?? "").replaceAll(/[^a-zA-Z0-9_-]/g,"_"); }
 
-function scoreBadge(score){
-  const n = Number(score);
-  if(Number.isFinite(n)){
-    if(n >= 80) return {cls:"ok", text:"表现优秀"};
-    if(n >= 60) return {cls:"warn", text:"基础尚可"};
-    return {cls:"bad", text:"需要补强"};
-  }
-  return {cls:"warn", text:"未评分"};
+function loadState(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    return raw ? JSON.parse(raw) : null;
+  }catch{ return null; }
+}
+function saveState(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+
+/** =========================
+ *  IPO 数据（你给的岗位IPO）
+ * ========================= */
+const PM_IPO = {
+  role: "PPP项目经理",
+  nodes: [
+    { id:"A", name:"开始", tasks:[
+      { id:"A-1", name:"明确项目目标", input:"区域市场任务确定", process:[
+        "收集项目信息","明确项目模式","筛选合格项目"
+      ], output:"目标项目（项目信息表）" },
+      { id:"A-2", name:"打造客户关系（赢得支持，顺利入围）", input:"项目实施机构明确（明确政府组织架构）", process:[
+        "利用相关利益方的资源","量身定制设计方案","积极对接与互动","互动考察接待"
+      ], output:"建立与项目相关的沟通机制" },
+      { id:"A-3", name:"制定投标策略", input:"政府发布的招标信息；集团同意投标信息", process:[
+        "匹配相关招标条件","了解竞争对象","征询集团公司意见"
+      ], output:"可参与投标且具备竞争力的投标方案" }
+    ]},
+    { id:"B", name:"中标", tasks:[
+      { id:"B-1", name:"签订合同", input:"获得中标确认", process:[
+        "促成条款可接受","项目实施风险可控","双方职责分工明确"
+      ], output:"签订合同" },
+      { id:"B-2", name:"注册项目公司（含选址）", input:"获得中标确认", process:[
+        "注册地选定","完成工商核名","完成相关注册材料","完成印章刻制"
+      ], output:"完成项目公司注册" },
+      { id:"B-3", name:"签订各类合同", input:"项目公司成立；合同相关单位确定；明确项目经济边界条件", process:[
+        "建立合同条款","组织合同谈判","解决分歧矛盾"
+      ], output:"签订总承包/设计/监理/保险及咨询顾问合同" },
+      { id:"B-4", name:"组建项目团队（动态）", input:"项目中标确认；规模认定", process:[
+        "招聘：内部调派、外部招聘、业主推荐"
+      ], output:"组建团队" },
+      { id:"B-5", name:"制定建设工作筹划", input:"合同交底完成；目标任务明确", process:[
+        "人员分工明确","建立公司部门沟通","资金投入安排","进度计划匹配","保证措施制定","融资方案明确"
+      ], output:"建设工作筹划" },
+      { id:"B-6", name:"制定运营工作筹划", input:"合同交底完成；运营目标明确；运营队伍初步选定", process:[
+        "制定运营内容/方式/设备/人员/服务标准和考核措施"
+      ], output:"运营筹划方案" }
+    ]},
+    { id:"C", name:"开工", tasks:[
+      { id:"C-1", name:"测算过程投资收益", input:"合同投标测算，边界条件明确", process:[
+        "测算工期变化","国家政策变化","投资强度变化"
+      ], output:"动态投资收益测算报告" },
+      { id:"C-2", name:"落实进度目标（包括节点设定）", input:"合同签订；建设筹划完成；分包单位基本明确", process:[
+        "人员配置到位","匹配材料设备供应","现场管理到位","制定现场应急处置方案","制定激励制度"
+      ], output:"按期完成" },
+      { id:"C-3", name:"完成项目工程内部前期准备工作", input:"合同内前期工作分工明确", process:[
+        "监管证照办理","各管线分工","人员组织到位"
+      ], output:"前期工作的完成" },
+      { id:"C-4", name:"完成项目工程外部前期协调工作（适用于部分项目）", input:"合同约定并签订：征地拆迁、管线、绿化搬迁等", process:[
+        "明确各类工作方案","确定实施单位与责任人","制定节点并监管进度","统筹前期费用并控制费用"
+      ], output:"完成前期工作" },
+      { id:"C-5", name:"控制投资强度", input:"各类合同明确，收益率明确", process:[
+        "控制投资节奏","合理利用融资工具"
+      ], output:"满足收益前提下保证工程推进与完成" },
+      { id:"C-6", name:"控制项目变更", input:"施工图纸齐全；合同明确；变更管理办法完善", process:[
+        "辨别变更类型","确认变更工作量与价格","完备变更流程","明确变更费用来源"
+      ], output:"变更顺利生效" },
+      { id:"C-7", name:"实施设计优化", input:"设计优化相关合同明确", process:[
+        "明确设计优化价值","下达设计优化指令"
+      ], output:"工程设计优化图纸" },
+      { id:"C-8", name:"策划招标采购（适用于部分项目）", input:"合同条款明确；采购范围与职责明确", process:[
+        "完成招采实施方案","与政府谈判","组织招标工作"
+      ], output:"采购设备及队伍明确" },
+      { id:"C-9", name:"实施项目促建措施（党建、联建、员工竞赛）", input:"建设目标明确（合同）", process:[
+        "制定促建措施与组织架构","定期召开活动","严格执行奖惩机制"
+      ], output:"保证工程正常推进" },
+      { id:"C-10", name:"维护项目形象", input:"项目中标明确", process:[
+        "定期宣传报道","建立当地媒体互动","对政府部门宣传并消除负面","现场管理到位","建立便民措施"
+      ], output:"建立良好企业口碑" },
+      { id:"C-11", name:"建立各类例会制度", input:"合同签订；组织架构明确；公司章程", process:[
+        "定期召开例会并形成纪要","落实会议精神"
+      ], output:"确保项目有效开展，留下建设痕迹" },
+      { id:"C-12", name:"接受各类检查", input:"项目实质开工", process:[
+        "自检自查","积极配合","提供相应资料"
+      ], output:"检查结论" },
+      { id:"C-13", name:"谈判重大合同变更", input:"合同签订；存在重大变更需求", process:[
+        "辨识风险争议点","按风控等级分级处理并上报","组织谈判","落实形成纪要"
+      ], output:"达成一致" }
+    ]},
+    { id:"D", name:"竣工", tasks:[
+      { id:"D-1", name:"归档项目资料（工程类、项目公司日常类）", input:"项目已完工", process:[
+        "联合各方收集/归档/补充完善资料","建立档案接收单位沟通渠道"
+      ], output:"完整项目资料" },
+      { id:"D-2", name:"落实资金回购", input:"明确合同回购期", process:[
+        "明确回购要素","按时办理回购手续","制定税收筹划","明确资金调拨渠道"
+      ], output:"回购资金到位" },
+      { id:"D-3", name:"完成竣工决算", input:"竣工资料完整", process:[
+        "决算资料送审","与审计部门沟通化解争议","配合补充资料","跟踪进度"
+      ], output:"决算报告" },
+      { id:"D-4", name:"组织运营考核", input:"项目竣工，运营接管", process:[
+        "上报考核标准","建立沟通渠道","配合考核检查"
+      ], output:"满足考核要求" },
+      { id:"D-5", name:"申报各类奖项", input:"项目完工", process:[
+        "总结成果与了解节点","编制申报材料","协调沟通","组织评奖会议"
+      ], output:"获奖结果" }
+    ]},
+    { id:"E", name:"移交", tasks:[
+      { id:"E-1", name:"开展项目后评估", input:"PPP合同、总包合同及相关资料、证照、竣工/决算、IRR分析等", process:[
+        "编写项目概况/组织架构/参建单位/证照情况",
+        "项目评价（工期/质量/安全文明）",
+        "项目经济评价（造价/资金成本/利润/收益率/对比）",
+        "项目管理评价（手段方式/经验教训）"
+      ], output:"后评估报告" },
+      { id:"E-2", name:"处置项目资产", input:"移交完成；明确处置合同", process:[
+        "资产清点","明确资产残值","明确处置方式"
+      ], output:"完成资产处置" }
+    ]},
+    { id:"F", name:"常规工作", tasks:[
+      { id:"F-1", name:"开拓区域市场", input:"明确区域市场划分", process:[
+        "区域市场调研","利用相关利益方资源","积极对接互动","互动考察接待"
+      ], output:"新项目机会" },
+      { id:"F-2", name:"提升团队凝聚力", input:"项目团队建立", process:[
+        "团队活动","谈心","家访","学习深造培训","联谊"
+      ], output:"稳定高效的项目团队" }
+    ]}
+  ]
+};
+
+/** =========================
+ *  课程库（你的映射 + 自动补全）
+ * ========================= */
+const COURSE_CATALOG = [
+  // 你给的课程清单（映射）
+  { id:"C001", title:"明确目标项目", links:["A-1"], desc:"项目信息收集、模式识别、筛选机制与立项判断。"},
+  { id:"C002", title:"制定投标策略", links:["A-3"], desc:"招标条件匹配、竞品研判、集团内决策与投标组织。"},
+  { id:"C003", title:"造价基础知识", links:["A-3"], desc:"成本构成、计价逻辑、工程量与价格口径、敏感性项。"},
+  { id:"C004", title:"开拓区域市场", links:["F-1"], desc:"区域调研、资源整合、关系协同、机会识别与线索管理。"},
+  { id:"C005", title:"谈判技巧", links:["B-1","C-13","F-1"], desc:"关键条款与筹码、底线与备选方案、纪要固化与推进。"},
+  { id:"C006", title:"团队建设（项目管理）", links:["F-2"], desc:"团队搭建、协作机制、冲突处理、激励与绩效。"},
+  { id:"C007", title:"签订PPP合同", links:["B-1"], desc:"PPP 合同结构、风险分配、边界条件、履约与争议。"},
+  { id:"C008", title:"合同法基础", links:["B-1"], desc:"合同成立/效力/履行/违约/变更解除、证据与责任。"},
+  { id:"C009", title:"PPP行业解读", links:["B-1"], desc:"PPP 政策框架、合规要点、典型模式与风险点。"},
+  { id:"C010", title:"财税政策", links:["C-1"], desc:"税负结构、发票与收入确认、税收筹划常见抓手。"},
+  { id:"C011", title:"财务报告解读", links:["C-1"], desc:"三大报表、现金流、资金成本、关键财务指标。"},
+  { id:"C012", title:"融资工具介绍", links:["C-1"], desc:"银行贷款、债券/ABS、基金、保函/担保与结构化安排。"},
+  { id:"C013", title:"重大合同变更谈判", links:["C-13"], desc:"变更定性定量、索赔策略、风险分级、纪要与生效路径。"},
+  { id:"C014", title:"工程项目前期外部协调工作准备", links:["C-4"], desc:"征拆/管线/绿化等外部协调机制、节点与费用管控。"},
+  { id:"C015", title:"测算过程投资收益", links:["C-1"], desc:"IRR/NPV、敏感性分析、边界条件、动态测算与更新。"},
+  { id:"C016", title:"高绩效团队", links:["F-2"], desc:"目标对齐、反馈机制、会议制度、文化与执行。"},
+  // 自动补全（用于无匹配课程时）
+  { id:"C101", title:"进度计划与WBS（节点设定）", links:["C-2"], desc:"里程碑、WBS分解、关键路径、资源匹配与纠偏。"},
+  { id:"C102", title:"项目启动与组织治理（章程/例会）", links:["C-11","B-4"], desc:"组织架构、角色职责、例会纪要、决策机制。"},
+  { id:"C103", title:"变更管理与索赔（流程+证据）", links:["C-6","C-13"], desc:"变更识别、测价、审批、生效、证据链与索赔策略。"},
+  { id:"C104", title:"项目风险管理（合规/资金/工期）", links:["A-3","B-1","C-1","C-2"], desc:"风险识别、评估、应对、监控与风险台账。"},
+  { id:"C105", title:"工程资料与档案管理（竣工/移交）", links:["D-1","D-3","E-1"], desc:"资料清单、归档标准、审计配合、可追溯性。"},
+  { id:"C106", title:"运营筹划与绩效考核（PPP运营段）", links:["B-6","D-4"], desc:"服务标准、KPI、考核机制、交接与改进闭环。"},
+  { id:"C107", title:"招采策略与政府沟通（招标采购）", links:["C-8"], desc:"采购范围界定、策略与合规、组织招标与谈判。"},
+  { id:"C108", title:"项目品牌与公众沟通（形象维护）", links:["C-10"], desc:"舆情预案、媒体沟通、便民措施、负面消除路径。"},
+];
+
+/** =========================
+ *  默认资料库（重点：给出可用链接 + 标签）
+ *  说明：诊断抽题优先来自 QUESTION_BANK（题库），题库与资料库关联。
+ * ========================= */
+const DEFAULT_RESOURCES = [
+  { id:"R001", title:"中国PPP中心（政策/案例/研究）", url:"https://www.cpppc.gov.cn/", tags:["PPP","政策","合规","案例"], task:"B-1" },
+  { id:"R002", title:"财政部官网（财税政策与通知）", url:"https://www.mof.gov.cn/", tags:["财税","政策","预算","税务"], task:"C-1" },
+  { id:"R003", title:"国家发改委（投融资/项目管理政策）", url:"https://www.ndrc.gov.cn/", tags:["投融资","项目管理","政策"], task:"A-3" },
+  { id:"R004", title:"住建部（工程管理/质量安全规范）", url:"https://www.mohurd.gov.cn/", tags:["工程管理","质量","安全"], task:"C-2" },
+  { id:"R005", title:"中国招标投标公共服务平台（招投标信息）", url:"https://www.cebpubservice.com/", tags:["招投标","公告","投标策略"], task:"A-3" },
+  { id:"R006", title:"上海市政府采购网（政府采购/招采规则）", url:"https://www.zfcg.sh.gov.cn/", tags:["政府采购","招采","规则"], task:"C-8" },
+  { id:"R007", title:"中国裁判文书网（合同争议案例检索）", url:"https://wenshu.court.gov.cn/", tags:["合同","争议","案例"], task:"C-13" },
+  { id:"R008", title:"最高法指导性案例（合同/工程争议）", url:"https://www.court.gov.cn/fabu.html", tags:["司法解释","案例","合同"], task:"C-13" },
+  { id:"R009", title:"上海市住建委（本地工程管理信息）", url:"https://zjw.sh.gov.cn/", tags:["上海","工程管理","政策"], task:"C-2" },
+  { id:"R010", title:"PMI（项目管理标准与实践）", url:"https://www.pmi.org/", tags:["项目管理","WBS","风险","沟通"], task:"C-2" },
+  { id:"R011", title:"FIDIC（国际工程合同体系）", url:"https://fidic.org/", tags:["合同","索赔","变更"], task:"C-6" },
+  { id:"R012", title:"世界银行PPP知识实验室（PPP工具/框架）", url:"https://ppp.worldbank.org/public-private-partnership/", tags:["PPP","框架","工具"], task:"PPP" },
+  { id:"R013", title:"Investopedia：IRR解释与示例（基础概念）", url:"https://www.investopedia.com/terms/i/irr.asp", tags:["IRR","财务","测算"], task:"C-1" },
+  { id:"R014", title:"Corporate Finance Institute：NPV/DCF入门", url:"https://corporatefinanceinstitute.com/resources/valuation/net-present-value-npv/", tags:["NPV","DCF","测算"], task:"C-1" },
+  { id:"R015", title:"哈佛谈判项目（谈判方法论）", url:"https://www.pon.harvard.edu/", tags:["谈判","策略","沟通"], task:"C-13" },
+  { id:"R016", title:"《Getting to Yes》经典谈判框架（书籍信息页）", url:"https://en.wikipedia.org/wiki/Getting_to_Yes", tags:["谈判","BATNA","原则性谈判"], task:"B-1" },
+  { id:"R017", title:"ISO 31000 风险管理概览", url:"https://www.iso.org/iso-31000-risk-management.html", tags:["风险管理","体系"], task:"A-3" },
+  { id:"R018", title:"工程造价咨询行业信息（基础概念与口径）", url:"https://www.ceca.org.cn/", tags:["造价","计价","咨询"], task:"A-3" },
+  { id:"R019", title:"国家税务总局（税收政策/解释）", url:"https://www.chinatax.gov.cn/", tags:["税务","政策","解释"], task:"C-1" },
+  { id:"R020", title:"国家企业信用信息公示系统（企业信息）", url:"https://www.gsxt.gov.cn/", tags:["公司注册","工商","核名"], task:"B-2" },
+];
+
+/** =========================
+ *  题库（诊断/练习优先抽题）
+ *  每题关联：节点/任务/课程/资料
+ *  type: single | multi | tf
+ *  answer: single => [index]; multi => [index...]; tf => [true/false]
+ * ========================= */
+const QUESTION_BANK = [
+  // A 开始
+  q("Q001","single","PPP项目筛选阶段，以下哪项最能体现“项目模式识别”的核心？",
+    ["只看项目总投资","明确收益来源与付费机制（使用者付费/政府付费/可行性缺口补助）","只看工期长短","只看是否热门"],
+    [1],"模式识别要抓“付费机制+边界条件”，决定测算口径与风险分配。","A","A-1",["C001","C009"],"R001"),
+  q("Q002","tf","制定投标策略时，竞品分析只需要关注价格，不需要关注其资源与履约能力。",[],[false],
+    "竞品分析至少包括价格、资方能力、施工/运营能力、政府关系、过往案例等。","A","A-3",["C002","C104"],"R005"),
+  q("Q003","single","以下哪一项最适合作为投标是否“具备竞争力”的最低门槛判断？",
+    ["满足招标条件且关键风险可控","只要能进场就行","只要集团同意就一定能中","只要报价低就行"],
+    [0],"门槛是“可投 + 风险可控 + 能形成可执行方案”。","A","A-3",["C002","C104"],"R005"),
+
+  // B 中标
+  q("Q010","multi","PPP合同谈判中，以下哪些属于“必须在合同层面说清楚”的关键边界？（多选）",
+    ["服务标准与考核规则","变更与索赔机制","支付/回购条件与触发","项目团队团建频次"],
+    [0,1,2],"PPP合同要把“考核、支付、变更、争议”写清楚，避免口头承诺。","B","B-1",["C007","C008","C013"],"R001"),
+  q("Q011","single","项目公司注册与选址阶段，最容易被忽略但后期影响大的事项是：",
+    ["印章刻制风格","注册地选择（税务/监管/属地协调）","公司名称越长越好","办公家具采购"],
+    [1],"注册地会影响税务、监管、属地协同与办事效率。","B","B-2",["C102"],"R020"),
+  q("Q012","tf","项目中标后签订各类合同（总包/设计/监理/保险等）时，可以不做经济边界条件确认，后续再补。",[],[false],
+    "经济边界决定价款口径、责任边界与风险敞口，必须前置确认。","B","B-3",["C104","C103"],"R011"),
+
+  // C 开工
+  q("Q020","single","进行动态投资收益测算时，最优先做敏感性分析的变量通常是：",
+    ["办公面积","工期/资金成本/收入与支付节奏","员工年龄","项目Logo"],
+    [1],"收益敏感性通常来自工期、资金成本、收入/支付节奏与投资强度。","C","C-1",["C015","C011"],"R013"),
+  q("Q021","multi","进度目标落地（节点设定）通常需要同时匹配哪些要素？（多选）",
+    ["人员配置","材料设备供应","现场管理与应急方案","只要开会频繁即可"],
+    [0,1,2],"节点落地是资源、供应、管理、应急与激励的系统匹配。","C","C-2",["C101","C102"],"R010"),
+  q("Q022","tf","变更管理中，只要业主口头同意，变更就可以视为已生效执行。",[],[false],
+    "变更必须走完流程并固化书面证据（指令/签证/纪要/审批），否则后续难结算。","C","C-6",["C103","C013"],"R011"),
+  q("Q023","single","外部前期协调（征拆/管线/绿化搬迁）最关键的管理动作是：",
+    ["只靠关系推动","把方案、责任人、节点、费用四要素做成可监管机制","等问题出现再解决","让施工单位自己处理"],
+    [1],"外协调是“机制化推进”，四要素缺一不可。","C","C-4",["C014","C104"],"R009"),
+  q("Q024","multi","重大合同变更谈判，以下哪些属于“谈判前必须准备的证据与材料”？（多选）",
+    ["变更类型与依据","工程量/价格测算口径","风险争议点清单与备选方案","只要态度好即可"],
+    [0,1,2],"谈判靠证据链与口径一致，态度只是加分项。","C","C-13",["C013","C103"],"R007"),
+
+  // D 竣工
+  q("Q030","single","竣工决算推进时，最有效的做法是：",
+    ["只催审计快点出报告","提前准备资料清单与争议点对照表，持续沟通补证","把资料全部丢给总包","等审计问什么再给什么"],
+    [1],"决算要“资料完备 + 争议清单化 + 持续沟通补证”。","D","D-3",["C105"],"R008"),
+  q("Q031","tf","归档项目资料只要把文件放在共享盘就算完成归档。",[],[false],
+    "归档需按清单/版本/签章/可追溯性要求整理，满足接收单位标准。","D","D-1",["C105"],"R010"),
+  q("Q032","single","运营考核阶段，最重要的是：",
+    ["只要现场干净","服务标准、考核指标、证据留痕与沟通机制齐全","只看领导满意","只看成本最低"],
+    [1],"运营考核看“标准+指标+证据+机制”。","D","D-4",["C106"],"R001"),
+
+  // E 移交
+  q("Q040","multi","项目后评估报告通常至少应包含哪些维度？（多选）",
+    ["工期/质量/安全","经济评价（资金成本/利润/收益率）","管理评价（经验教训）","只写项目简介即可"],
+    [0,1,2],"后评估是“工程+经济+管理”三位一体。","E","E-1",["C105","C104"],"R010"),
+  q("Q041","tf","项目资产处置只需要清点数量，不需要关注残值与处置方式。",[],[false],
+    "资产处置要明确残值、处置方式、合同边界与证据。","E","E-2",["C105"],"R010"),
+
+  // F 常规
+  q("Q050","single","开拓区域市场时，最能形成“可复用增长”的动作是：",
+    ["只参加饭局","把调研-线索-跟进-复盘做成机制，并沉淀关键利益相关方地图","只看朋友圈信息","只靠个人魅力"],
+    [1],"市场拓展要“机制化+可复盘”，否则不可复制。","F","F-1",["C004","C005"],"R003"),
+  q("Q051","multi","高绩效团队的共同特征通常包括哪些？（多选）",
+    ["目标对齐","反馈机制与例会制度","清晰分工与协作规则","只靠加班文化"],
+    [0,1,2],"高绩效靠机制与清晰协作，不靠纯加班。","F","F-2",["C016","C102"],"R010"),
+];
+
+// 快速构造题
+function q(id,type,stem,options,answer,explain,nodeId,taskId,courseIds,resourceId){
+  return {id,type,stem,options,answer,explain,nodeId,taskId,courseIds,resourceId};
 }
 
-// init
-saveState(state);
+/** =========================
+ *  State
+ * ========================= */
+function initState(){
+  return {
+    profile: { name:"", role:"PPP项目经理", model:"deepseek-chat" },
+    resources: DEFAULT_RESOURCES.slice(),
+    questionBank: QUESTION_BANK.slice(),
+    // Tab2
+    diag: { paper:null, answers:{}, latestEval:null, history:[] }, // history: [{time,score,comment,eval}]
+    // Tab3
+    plan: { items:[], generatedAt:null, meta:null }, // meta: {days,intensity,note}
+    planProgress: {}, // {planItemId: true}
+    // Tab4
+    practice: { paper:null, answers:{}, result:null, history:[] }, // history: [{time,score,focus,n}]
+  };
+}
+
+let state = loadState() || initState();
+
+/** =========================
+ *  API（通过 /api/deepseek）
+ * ========================= */
+async function callAgent(task, payload){
+  const res = await fetch("/api/deepseek", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({ task, payload, model: state.profile.model })
+  });
+  const data = await res.json().catch(()=> ({}));
+  if(!res.ok) throw new Error(data?.error || ("请求失败：" + res.status));
+  return data;
+}
+
+/** =========================
+ *  Navigation
+ * ========================= */
+$$(".navbtn").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    $$(".navbtn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    const page = btn.dataset.page;
+    $$(".page").forEach(p=>p.classList.remove("active"));
+    $("#page-"+page).classList.add("active");
+    if(page==="dash") renderDashboard();
+  });
+});
+
+/** =========================
+ *  Header events
+ * ========================= */
+$("#studentName").value = state.profile.name || "";
+$("#model").value = state.profile.model || "deepseek-chat";
+
+$("#studentName").addEventListener("input",(e)=>{
+  state.profile.name = e.target.value;
+  saveState();
+});
+$("#model").addEventListener("change",(e)=>{
+  state.profile.model = e.target.value;
+  saveState();
+  toast("模型已切换");
+});
+
+$("#btnReset").addEventListener("click", ()=>{
+  if(!confirm("确定重置？会清空本地数据。")) return;
+  localStorage.removeItem(LS_KEY);
+  state = initState();
+  saveState();
+  toast("已重置");
+  renderAll();
+});
+
+$("#btnExportData").addEventListener("click", ()=>{
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `pm-ppp-agent-${(state.profile.name||"user").replaceAll(" ","_")}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("已导出JSON");
+});
+
+/** =========================
+ *  Tab1: IPO地图
+ * ========================= */
+function getTaskById(taskId){
+  for(const n of PM_IPO.nodes){
+    for(const t of n.tasks){
+      if(t.id===taskId) return {node:n, task:t};
+    }
+  }
+  return null;
+}
+function coursesForTask(taskId){
+  const direct = COURSE_CATALOG.filter(c => (c.links||[]).includes(taskId));
+  // 自动补全：如果没有直接匹配，按关键词补
+  if(direct.length) return direct;
+  const {task} = getTaskById(taskId) || {};
+  const name = task?.name || "";
+  const auto = [];
+  if(name.includes("进度") || taskId==="C-2") auto.push(findCourse("C101"));
+  if(name.includes("例会") || taskId==="C-11") auto.push(findCourse("C102"));
+  if(name.includes("变更") || taskId==="C-6" || taskId==="C-13") auto.push(findCourse("C103"));
+  if(name.includes("收益") || taskId==="C-1") auto.push(findCourse("C015"));
+  if(name.includes("归档") || taskId==="D-1" || taskId==="E-1") auto.push(findCourse("C105"));
+  if(name.includes("运营") || taskId==="B-6" || taskId==="D-4") auto.push(findCourse("C106"));
+  if(name.includes("招标") || taskId==="C-8") auto.push(findCourse("C107"));
+  if(name.includes("形象") || taskId==="C-10") auto.push(findCourse("C108"));
+  return auto.filter(Boolean);
+}
+function findCourse(id){ return COURSE_CATALOG.find(x=>x.id===id); }
+
+let selectedTaskId = null;
+
+function renderIPO(){
+  const nodeList = $("#nodeList");
+  nodeList.innerHTML = "";
+
+  PM_IPO.nodes.forEach(n=>{
+    const det = document.createElement("details");
+    det.open = (n.id==="A");
+    det.innerHTML = `<summary>${escapeHtml(n.name)} <span class="small">（${n.tasks.length}项）</span></summary>`;
+    const box = document.createElement("div");
+    box.style.marginTop = "10px";
+
+    n.tasks.forEach(t=>{
+      const it = document.createElement("div");
+      it.className = "item";
+      it.innerHTML = `
+        <div class="title">
+          <div><span class="badge">${escapeHtml(t.id)}</span> ${escapeHtml(t.name)}</div>
+          <span class="toggle">查看</span>
+        </div>
+        <div class="meta">点击查看：输入/过程/输出 + 匹配课程</div>
+      `;
+      it.addEventListener("click", ()=>{
+        selectedTaskId = t.id;
+        renderTaskDetail(t.id);
+      });
+      box.appendChild(it);
+    });
+
+    det.appendChild(box);
+    nodeList.appendChild(det);
+  });
+
+  // course preview (top 10)
+  const coursePreview = $("#coursePreview");
+  coursePreview.innerHTML = "";
+  COURSE_CATALOG.slice(0,10).forEach(c=>{
+    const it = document.createElement("div");
+    it.className = "item";
+    it.innerHTML = `
+      <div class="title">
+        <div>${escapeHtml(c.title)}</div>
+        <span class="badge">${escapeHtml((c.links||[]).join(", ") || "补全课")}</span>
+      </div>
+      <div class="meta">${escapeHtml(c.desc||"")}</div>
+    `;
+    coursePreview.appendChild(it);
+  });
+}
+
+function renderTaskDetail(taskId){
+  const d = $("#taskDetail");
+  const got = getTaskById(taskId);
+  if(!got){
+    d.textContent = "未找到该任务。";
+    return;
+  }
+  const {node, task} = got;
+  const cs = coursesForTask(taskId);
+
+  d.innerHTML = `
+    <div class="row">
+      <span class="badge">${escapeHtml(node.name)}</span>
+      <span class="badge">${escapeHtml(task.id)}</span>
+      <span class="badge">${escapeHtml(task.name)}</span>
+    </div>
+    <div class="hr"></div>
+
+    <div class="grid">
+      <div class="item">
+        <div class="title">输入（Input）</div>
+        <div class="meta">${escapeHtml(task.input || "-")}</div>
+      </div>
+      <div class="item">
+        <div class="title">输出（Output）</div>
+        <div class="meta">${escapeHtml(task.output || "-")}</div>
+      </div>
+    </div>
+
+    <div class="item" style="margin-top:12px;">
+      <div class="title">过程（Process）</div>
+      <div class="meta">${(task.process||[]).map(x=>"• "+escapeHtml(x)).join("<br>") || "-"}</div>
+    </div>
+
+    <div class="item" style="margin-top:12px;">
+      <div class="title">匹配课程（Course）</div>
+      <div class="meta">
+        ${cs.length ? cs.map(c=>`<div style="margin-top:8px;"><strong>${escapeHtml(c.title)}</strong><div class="small">${escapeHtml(c.desc||"")}</div></div>`).join("") : "暂无匹配课程（可在课程库中补充）"}
+      </div>
+    </div>
+  `;
+}
+
+/** =========================
+ *  Tab6: 资料库 & 题库维护
+ * ========================= */
+function allTasksOptions(){
+  const opts = [{value:"",label:"（不关联）"}];
+  PM_IPO.nodes.forEach(n=>{
+    n.tasks.forEach(t=>{
+      opts.push({value:t.id, label:`${n.name} · ${t.id} ${t.name}`});
+    });
+  });
+  return opts;
+}
+
+function renderLibrary(){
+  // task select
+  const resTask = $("#resTask");
+  resTask.innerHTML = "";
+  allTasksOptions().forEach(o=>{
+    const op = document.createElement("option");
+    op.value = o.value;
+    op.textContent = o.label;
+    resTask.appendChild(op);
+  });
+
+  // question editor selects
+  const qNode = $("#qNode");
+  qNode.innerHTML = "";
+  PM_IPO.nodes.forEach(n=>{
+    const op = document.createElement("option");
+    op.value = n.id;
+    op.textContent = `${n.id} · ${n.name}`;
+    qNode.appendChild(op);
+  });
+
+  // resource list
+  const area = $("#resArea");
+  area.innerHTML = "";
+  (state.resources||[]).forEach(r=>{
+    const it = document.createElement("div");
+    it.className = "item";
+    it.innerHTML = `
+      <div class="title">
+        <div>${escapeHtml(r.title)}</div>
+        <div class="row" style="gap:8px;">
+          <a class="toggle" href="${escapeAttr(r.url)}" target="_blank" rel="noopener">打开</a>
+          <span class="toggle danger" data-del="${escapeAttr(r.id)}">删除</span>
+        </div>
+      </div>
+      <div class="meta">标签：${escapeHtml((r.tags||[]).join("、"))} ${r.task?(" · 关联任务："+escapeHtml(r.task)):""}</div>
+    `;
+    it.querySelector(`[data-del="${cssSafe(r.id)}"]`).addEventListener("click", ()=>{
+      state.resources = state.resources.filter(x=>x.id !== r.id);
+      saveState();
+      renderLibrary();
+      toast("已删除资料");
+    });
+    area.appendChild(it);
+  });
+
+  $("#qCount").textContent = String((state.questionBank||[]).length);
+}
+
+$("#btnAddRes").addEventListener("click", ()=>{
+  const title = ($("#resTitle").value||"").trim();
+  const url = ($("#resUrl").value||"").trim();
+  if(!title || !url){ toast("请填写资料标题与链接"); return; }
+  const tags = ($("#resTags").value||"").split(",").map(x=>x.trim()).filter(Boolean);
+  const task = $("#resTask").value || "";
+  state.resources.unshift({ id:"R"+uid(), title, url, tags, task });
+  saveState();
+  $("#resTitle").value=""; $("#resUrl").value=""; $("#resTags").value="";
+  toast("已添加资料");
+  renderLibrary();
+});
+
+$("#btnRestoreDefaults").addEventListener("click", ()=>{
+  state.resources = DEFAULT_RESOURCES.slice();
+  state.questionBank = QUESTION_BANK.slice();
+  saveState();
+  toast("已恢复默认资料与题库");
+  renderLibrary();
+});
+
+/** Question editor UI */
+function renderQOptionsUI(){
+  const type = $("#qType").value;
+  const box = $("#qOptionsBox");
+  box.innerHTML = "";
+
+  if(type === "tf"){
+    box.innerHTML = `
+      <div class="field" style="flex:1 1 200px;">
+        <label>正确答案</label>
+        <select id="qTfAnswer">
+          <option value="true">正确</option>
+          <option value="false">错误</option>
+        </select>
+      </div>
+    `;
+    return;
+  }
+
+  // single/multi -> 4 options + correct
+  const optIds = ["A","B","C","D"];
+  optIds.forEach((k,i)=>{
+    const f = document.createElement("div");
+    f.className = "field";
+    f.style.flex = "1 1 220px";
+    f.innerHTML = `<label>选项 ${k}</label><input id="opt_${i}" placeholder="输入选项${k}内容" />`;
+    box.appendChild(f);
+  });
+
+  const f2 = document.createElement("div");
+  f2.className = "field";
+  f2.style.flex = "1 1 260px";
+  f2.innerHTML = `
+    <label>正确答案（单选填一个；多选用逗号，如：A,C）</label>
+    <input id="qCorrect" placeholder="如：B 或 A,C" />
+  `;
+  box.appendChild(f2);
+}
+$("#qType").addEventListener("change", renderQOptionsUI);
+renderQOptionsUI();
+
+$("#btnAddQuestion").addEventListener("click", ()=>{
+  const type = $("#qType").value;
+  const nodeId = $("#qNode").value;
+  const stem = ($("#qStem").value||"").trim();
+  if(!stem){ toast("请填写题干"); return; }
+
+  let options = [];
+  let answer = [];
+
+  if(type === "tf"){
+    const a = $("#qTfAnswer").value === "true";
+    answer = [a];
+  }else{
+    options = [0,1,2,3].map(i=>($("#opt_"+i).value||"").trim()).filter(Boolean);
+    if(options.length < 4){ toast("单选/多选需要填写4个选项"); return; }
+    const raw = ($("#qCorrect").value||"").trim().toUpperCase();
+    if(!raw){ toast("请填写正确答案"); return; }
+    const map = {A:0,B:1,C:2,D:3};
+    const parts = raw.split(",").map(x=>x.trim()).filter(Boolean);
+    const idxs = parts.map(p=>map[p]).filter(x=>x!==undefined);
+    if(!idxs.length){ toast("正确答案格式不正确"); return; }
+    answer = Array.from(new Set(idxs));
+    if(type==="single" && answer.length!==1){ toast("单选只能一个正确答案"); return; }
+  }
+
+  // try associate a task (optional): choose best by node or leave empty
+  const taskId = ""; // user can still attach via tags later, keep simple
+  const resourceId = ""; // not strictly required
+  const courseIds = [];
+
+  const id = "Q" + uid();
+  state.questionBank.unshift({ id, type, stem, options, answer, explain:"（自建题无解析，可后续补充）", nodeId, taskId, courseIds, resourceId });
+  saveState();
+  $("#qStem").value="";
+  toast("题目已保存到题库");
+  renderLibrary();
+});
+
+/** =========================
+ *  Tab2: 诊断测评（生成/作答/评估）
+ * ========================= */
+function scoreBadge(score){
+  if(score >= 80) return {cls:"ok", text:"优秀"};
+  if(score >= 60) return {cls:"warn", text:"合格"};
+  return {cls:"bad", text:"需补强"};
+}
+
+function sample(arr, n){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a.slice(0, Math.min(n, a.length));
+}
+
+function generateDiagnosticPaper(n, strategy){
+  // ensure node coverage
+  const byNode = {};
+  (state.questionBank||[]).forEach(q=>{
+    const k = q.nodeId || "X";
+    byNode[k] = byNode[k] || [];
+    byNode[k].push(q);
+  });
+
+  const nodes = ["A","B","C","D","E","F"];
+  const basePerNode = Math.max(1, Math.floor(n / nodes.length)); // usually 2
+  const picked = [];
+
+  nodes.forEach(k=>{
+    const pool = byNode[k] || [];
+    picked.push(...sample(pool, basePerNode));
+  });
+
+  // fill remaining
+  const remain = n - picked.length;
+  const restPool = (state.questionBank||[]).filter(q=> !picked.some(p=>p.id===q.id));
+  picked.push(...sample(restPool, remain));
+
+  // if still insufficient, optionally ask AI
+  return {
+    id: "D"+uid(),
+    createdAt: nowISO(),
+    n,
+    strategy,
+    questions: picked.slice(0,n)
+  };
+}
+
+function renderDiag(){
+  const meta = $("#diagMeta");
+  const area = $("#diagArea");
+  area.innerHTML = "";
+
+  if(!state.diag.paper){
+    meta.textContent = "还没有题目。点击“生成诊断题”。";
+    return;
+  }
+
+  meta.innerHTML = `题纸：<strong>${escapeHtml(state.profile.role)}</strong> · 题量 ${state.diag.paper.n} · 生成时间：<span class="mono">${new Date(state.diag.paper.createdAt).toLocaleString()}</span>`;
+
+  state.diag.paper.questions.forEach((qq, idx)=>{
+    const it = document.createElement("div");
+    it.className = "item";
+    const taskLabel = qq.taskId ? ` · 关联任务 ${qq.taskId}` : "";
+    const nodeName = (PM_IPO.nodes.find(n=>n.id===qq.nodeId)?.name) || qq.nodeId;
+    it.innerHTML = `
+      <div class="title">
+        <div>
+          <span class="badge">${escapeHtml(nodeName)}</span>
+          <span class="badge">${escapeHtml(qq.type)}</span>
+          <span class="small mono">#${escapeHtml(qq.id)}</span>
+        </div>
+        <div class="small">第 ${idx+1} 题${escapeHtml(taskLabel)}</div>
+      </div>
+      <div class="meta" style="margin-top:8px;"><strong>${escapeHtml(qq.stem)}</strong></div>
+      <div class="meta" id="ans_${cssSafe(qq.id)}"></div>
+    `;
+
+    const box = it.querySelector("#ans_"+cssSafe(qq.id));
+    const cur = state.diag.answers[qq.id];
+
+    if(qq.type === "tf"){
+      box.innerHTML = `
+        <div class="qopt"><label style="display:flex;gap:10px;cursor:pointer;">
+          <input type="radio" name="tf_${escapeAttr(qq.id)}" value="true" ${cur==="true"?"checked":""}/> 正确
+        </label></div>
+        <div class="qopt"><label style="display:flex;gap:10px;cursor:pointer;">
+          <input type="radio" name="tf_${escapeAttr(qq.id)}" value="false" ${cur==="false"?"checked":""}/> 错误
+        </label></div>
+      `;
+      box.addEventListener("change",(e)=>{
+        if(e.target?.name === `tf_${qq.id}`){
+          state.diag.answers[qq.id] = e.target.value;
+          saveState();
+        }
+      });
+    }else if(qq.type === "single"){
+      const opts = (qq.options||[]).map((o,i)=>{
+        const checked = (cur === String(i)) ? "checked" : "";
+        return `
+          <div class="qopt">
+            <label style="display:flex;gap:10px;cursor:pointer;">
+              <input type="radio" name="s_${escapeAttr(qq.id)}" value="${i}" ${checked}/>
+              <div><strong>${String.fromCharCode(65+i)}.</strong> ${escapeHtml(o)}</div>
+            </label>
+          </div>
+        `;
+      }).join("");
+      box.innerHTML = opts;
+      box.addEventListener("change",(e)=>{
+        if(e.target?.name === `s_${qq.id}`){
+          state.diag.answers[qq.id] = String(e.target.value);
+          saveState();
+        }
+      });
+    }else{ // multi
+      const curSet = new Set((cur||"").split(",").filter(Boolean));
+      const opts = (qq.options||[]).map((o,i)=>{
+        const checked = curSet.has(String(i)) ? "checked" : "";
+        return `
+          <div class="qopt">
+            <label style="display:flex;gap:10px;cursor:pointer;">
+              <input type="checkbox" data-m="${escapeAttr(qq.id)}" value="${i}" ${checked}/>
+              <div><strong>${String.fromCharCode(65+i)}.</strong> ${escapeHtml(o)}</div>
+            </label>
+          </div>
+        `;
+      }).join("");
+      box.innerHTML = opts;
+      box.addEventListener("change",(e)=>{
+        if(e.target?.dataset?.m === qq.id){
+          const all = Array.from(box.querySelectorAll(`input[data-m="${cssSafe(qq.id)}"]`));
+          const sel = all.filter(x=>x.checked).map(x=>String(x.value));
+          state.diag.answers[qq.id] = sel.join(",");
+          saveState();
+        }
+      });
+    }
+
+    area.appendChild(it);
+  });
+}
+
+function autoScorePaper(paper, answers){
+  let total = paper.questions.length;
+  let right = 0;
+  const wrong = [];
+
+  for(const qq of paper.questions){
+    const a = answers[qq.id];
+    let ok = false;
+    if(qq.type==="tf"){
+      ok = (a === String(qq.answer[0]));
+    }else if(qq.type==="single"){
+      ok = (a === String(qq.answer[0]));
+    }else{
+      const sel = new Set((a||"").split(",").filter(Boolean));
+      const ans = new Set((qq.answer||[]).map(x=>String(x)));
+      ok = (sel.size===ans.size) && Array.from(sel).every(x=>ans.has(x));
+    }
+    if(ok) right++;
+    else wrong.push(qq);
+  }
+
+  const score = Math.round((right/total)*100);
+  return {score, right, total, wrong};
+}
+
+function inferGapsFromWrong(wrongQs){
+  // map to tasks/courses
+  const gaps = {};
+  wrongQs.forEach(qq=>{
+    const taskId = qq.taskId || guessTaskByNode(qq.nodeId);
+    const key = taskId || ("节点"+qq.nodeId);
+    gaps[key] = gaps[key] || {taskId, nodeId:qq.nodeId, count:0, courses:new Set()};
+    gaps[key].count++;
+    (qq.courseIds||[]).forEach(cid=>gaps[key].courses.add(cid));
+    // also add default courses for task
+    if(taskId){
+      coursesForTask(taskId).forEach(c=>gaps[key].courses.add(c.id));
+    }
+  });
+  return Object.values(gaps).sort((a,b)=>b.count-a.count).slice(0,5).map(g=>({
+    taskId: g.taskId,
+    nodeId: g.nodeId,
+    weakness: `${g.taskId||("节点"+g.nodeId)}相关概念与口径不稳（错题${g.count}）`,
+    courseIds: Array.from(g.courses).slice(0,6)
+  }));
+}
+
+function guessTaskByNode(nodeId){
+  // fallback mapping
+  const map = {A:"A-3",B:"B-1",C:"C-1",D:"D-3",E:"E-1",F:"F-2"};
+  return map[nodeId] || "";
+}
+
+function buildOneLiner(score, gaps){
+  if(score>=85) return "整体掌握较好，建议把“变更/收益/合同”做一轮实战巩固。";
+  if(score>=70) return "基础可用，但关键节点存在断点，建议先补强薄弱任务对应课程。";
+  if(score>=55) return "存在多处关键能力短板，建议按优先级重建知识框架与口径。";
+  return "岗位关键知识掌握不足，建议先完成基础课程与高频题型训练。";
+}
+
+async function evaluateByAI(payload){
+  // payload includes: score summary, wrong questions, gaps, course catalog, resource library
+  try{
+    const data = await callAgent("evaluate_pm_diagnostic", payload);
+    return data.evaluation || null;
+  }catch(e){
+    console.warn("AI评估失败，采用本地兜底：", e.message);
+    return null;
+  }
+}
+
+function renderDiagResult(){
+  const box = $("#diagResultBox");
+  const ev = state.diag.latestEval;
+  if(!ev){
+    box.textContent = "暂无测评结果。";
+    return;
+  }
+  const b = scoreBadge(ev.score || 0);
+  box.innerHTML = `
+    <div class="scorebox">
+      <span class="badge ${b.cls}">得分：<span class="scorebig">${escapeHtml(ev.score)}</span> / 100</span>
+      <span class="badge">水平：${escapeHtml(ev.level||"-")}</span>
+      <span class="badge">主要薄弱点：${escapeHtml((ev.gaps||[])[0]?.taskId || "未识别")}</span>
+    </div>
+    <div class="hr"></div>
+    <div class="muted"><strong>一句话评价：</strong>${escapeHtml(ev.comment||"")}</div>
+    <div style="margin-top:10px;" class="muted"><strong>建议课程：</strong>${(ev.recommendedCourses||[]).map(cid=>{
+      const c = COURSE_CATALOG.find(x=>x.id===cid);
+      return c ? c.title : cid;
+    }).join("、") || "暂无"}</div>
+    <div style="margin-top:10px;" class="muted"><strong>下一步建议：</strong><br>${(ev.nextSteps||[]).map(x=>"• "+escapeHtml(x)).join("<br>") || "暂无"}</div>
+  `;
+}
+
+$("#btnGenDiag").addEventListener("click", async ()=>{
+  const n = parseInt($("#diagN").value, 10);
+  const strategy = $("#diagStrategy").value;
+
+  state.diag.paper = generateDiagnosticPaper(n, strategy);
+  state.diag.answers = {};
+  state.diag.latestEval = null;
+  saveState();
+  $("#diagHint").textContent = "题目已生成，请作答后提交。";
+  toast("诊断题已生成");
+  renderDiag();
+  renderDiagResult();
+
+  // optional: mix strategy -> ask AI to supplement a few questions if bank small
+  if(strategy === "mix" && (state.questionBank||[]).length < 80){
+    // generate 3 extra questions by AI and append
+    try{
+      const extra = await callAgent("generate_pm_questions", {
+        n: 3,
+        nodes: PM_IPO.nodes.map(x=>({id:x.id,name:x.name})),
+        tasks: PM_IPO.nodes.flatMap(n=>n.tasks.map(t=>({id:t.id,name:t.name,nodeId:n.id})))
+      });
+      const qs = extra?.questions || [];
+      if(Array.isArray(qs) && qs.length){
+        qs.forEach(x=>{
+          x.id = x.id || ("Q"+uid());
+          state.questionBank.unshift(x);
+        });
+        saveState();
+        renderLibrary();
+        toast("AI已补充题库（3题）");
+      }
+    }catch{}
+  }
+});
+
+$("#btnSubmitDiag").addEventListener("click", async ()=>{
+  if(!state.diag.paper){ toast("请先生成诊断题"); return; }
+  const paper = state.diag.paper;
+  // check answered
+  const unanswered = paper.questions.filter(q=> !(state.diag.answers[q.id] && String(state.diag.answers[q.id]).trim() !== ""));
+  if(unanswered.length){ toast(`还有 ${unanswered.length} 题未作答`); return; }
+
+  $("#diagHint").textContent = "正在评分与生成建议...";
+  const scored = autoScorePaper(paper, state.diag.answers);
+  const gaps = inferGapsFromWrong(scored.wrong);
+
+  // local recommended courses from gaps
+  const recCourseIds = Array.from(new Set(gaps.flatMap(g=>g.courseIds))).slice(0,8);
+
+  let evalObj = await evaluateByAI({
+    score: scored.score,
+    total: scored.total,
+    right: scored.right,
+    wrong: scored.wrong.map(q=>({
+      id:q.id, stem:q.stem, type:q.type, nodeId:q.nodeId, taskId:q.taskId,
+      courseIds:q.courseIds, explain:q.explain
+    })),
+    gaps,
+    courseCatalog: COURSE_CATALOG,
+    resources: state.resources
+  });
+
+  if(!evalObj){
+    // fallback local eval
+    evalObj = {
+      score: scored.score,
+      level: scored.score>=80?"高级":(scored.score>=60?"中级":"初级"),
+      comment: buildOneLiner(scored.score, gaps),
+      gaps,
+      recommendedCourses: recCourseIds,
+      nextSteps: [
+        "先完成“薄弱点Top3”对应课程，补齐口径与流程。",
+        "把错题对应的任务（Input-Process-Output）用自己的话复述一遍，写成一页纸SOP。",
+        "完成一次练习测评，目标：≥80分。"
+      ]
+    };
+  }
+
+  state.diag.latestEval = evalObj;
+  state.diag.history.unshift({
+    time: nowISO(),
+    score: evalObj.score,
+    comment: evalObj.comment || "",
+    eval: evalObj
+  });
+  state.diag.history = state.diag.history.slice(0, 30);
+
+  saveState();
+  $("#diagHint").textContent = "评估完成。你可以去生成学习计划与练习。";
+  toast("评估完成");
+  renderDiagResult();
+  renderDashboard();
+  renderPracticeFocusOptions();
+});
+
+/** =========================
+ *  Tab3: 学习计划（生成/勾选/导出PDF）
+ * ========================= */
+function planFromEvalFallback(evalObj, days){
+  const today = new Date();
+  const addDays = (d)=> {
+    const x = new Date(today.getTime());
+    x.setDate(x.getDate()+d);
+    return x.toISOString().slice(0,10);
+  };
+
+  const gaps = (evalObj.gaps||[]).slice(0,5);
+  const items = [];
+  let dayCursor = 3;
+
+  gaps.forEach((g, idx)=>{
+    const courses = (g.courseIds||[]).slice(0,3);
+    const title = (g.taskId ? `补强：${g.taskId}（${(getTaskById(g.taskId)?.task?.name)||""}）` : `补强：节点${g.nodeId}`);
+    items.push({
+      id: "P"+uid(),
+      content: title,
+      taskId: g.taskId || guessTaskByNode(g.nodeId),
+      priority: idx<2?"P0":(idx<4?"P1":"P2"),
+      due: addDays(Math.min(dayCursor, days)),
+      courses,
+      notes: "完成课程后做8道练习，错题回归到任务IPO。"
+    });
+    dayCursor += 4;
+  });
+
+  // add a consolidation item
+  items.push({
+    id:"P"+uid(),
+    content:"复盘：把Top3薄弱任务写成“1页纸SOP（输入-过程-输出-风险点）”",
+    taskId: gaps[0]?.taskId || "C-13",
+    priority:"P1",
+    due: addDays(Math.min(days-2, days)),
+    courses:["C102","C104"],
+    notes:"SOP用于上会/谈判/对内交底时快速对齐。"
+  });
+
+  return items;
+}
+
+async function generatePlanByAI(payload){
+  try{
+    const data = await callAgent("generate_pm_learning_plan", payload);
+    return data.plan || null;
+  }catch(e){
+    console.warn("AI计划失败，使用兜底：", e.message);
+    return null;
+  }
+}
+
+function renderPlan(){
+  const area = $("#planArea");
+  area.innerHTML = "";
+
+  if(!state.plan.items || !state.plan.items.length){
+    area.innerHTML = `<div class="muted">暂无计划。先完成诊断测评并生成。</div>`;
+    return;
+  }
+
+  const rows = state.plan.items.map(it=>{
+    const checked = state.planProgress[it.id] ? "checked" : "";
+    const tname = it.taskId ? ((getTaskById(it.taskId)?.task?.name)||"") : "";
+    const courseNames = (it.courses||[]).map(cid=>{
+      const c = COURSE_CATALOG.find(x=>x.id===cid);
+      return c ? c.title : cid;
+    }).join("、");
+
+    return `
+      <tr>
+        <td style="width:56px;">
+          <input type="checkbox" data-plan="${escapeAttr(it.id)}" ${checked}/>
+        </td>
+        <td>
+          <input data-edit="content:${escapeAttr(it.id)}" value="${escapeAttr(it.content)}" style="width:100%;border:1px solid rgba(15,23,42,.12);border-radius:10px;padding:8px;background:white"/>
+          <div class="small" style="margin-top:6px;">关联任务：<strong>${escapeHtml(it.taskId||"-")}</strong> ${escapeHtml(tname?(" · "+tname):"")}</div>
+        </td>
+        <td style="width:110px;">
+          <select data-edit="priority:${escapeAttr(it.id)}" style="width:100%;border:1px solid rgba(15,23,42,.12);border-radius:10px;padding:8px;background:white">
+            <option value="P0" ${it.priority==="P0"?"selected":""}>P0</option>
+            <option value="P1" ${it.priority==="P1"?"selected":""}>P1</option>
+            <option value="P2" ${it.priority==="P2"?"selected":""}>P2</option>
+          </select>
+        </td>
+        <td style="width:130px;">
+          <input type="date" data-edit="due:${escapeAttr(it.id)}" value="${escapeAttr(it.due||"")}" style="width:100%;border:1px solid rgba(15,23,42,.12);border-radius:10px;padding:8px;background:white"/>
+        </td>
+        <td>
+          <div class="small"><strong>建议课程：</strong>${escapeHtml(courseNames||"-")}</div>
+          <input data-edit="notes:${escapeAttr(it.id)}" value="${escapeAttr(it.notes||"")}" style="margin-top:6px;width:100%;border:1px solid rgba(15,23,42,.12);border-radius:10px;padding:8px;background:white"/>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  area.innerHTML = `
+    <div class="item">
+      <div class="title">
+        <div>学习计划清单</div>
+        <div class="small">${state.plan.generatedAt ? ("生成于 "+new Date(state.plan.generatedAt).toLocaleString()) : ""}</div>
+      </div>
+      <div class="meta">可直接编辑内容/优先级/日期；勾选完成会同步到面板。</div>
+    </div>
+
+    <table class="table" style="margin-top:10px;">
+      <thead>
+        <tr>
+          <th>完成</th>
+          <th>学习内容</th>
+          <th>优先</th>
+          <th>建议完成</th>
+          <th>补充</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+
+  // bind events
+  area.querySelectorAll(`input[type="checkbox"][data-plan]`).forEach(chk=>{
+    chk.addEventListener("change",(e)=>{
+      const id = e.target.dataset.plan;
+      state.planProgress[id] = !!e.target.checked;
+      saveState();
+      renderDashboard();
+    });
+  });
+
+  area.querySelectorAll(`[data-edit]`).forEach(inp=>{
+    inp.addEventListener("input",(e)=>{
+      const [field, id] = e.target.dataset.edit.split(":");
+      const item = state.plan.items.find(x=>x.id===id);
+      if(!item) return;
+      item[field] = e.target.value;
+      saveState();
+      renderPracticeFocusOptions();
+    });
+  });
+}
+
+$("#btnGenPlan").addEventListener("click", async ()=>{
+  if(!state.diag.latestEval){
+    toast("请先完成一次诊断测评");
+    return;
+  }
+
+  const days = parseInt($("#planDays").value, 10);
+  const intensity = $("#planIntensity").value;
+  const note = ($("#planNote").value||"").trim();
+
+  $("#planHint").textContent = "正在生成学习计划...";
+  toast("正在生成学习计划...");
+
+  let plan = await generatePlanByAI({
+    profile: { name: state.profile.name||"", role: state.profile.role },
+    evaluation: state.diag.latestEval,
+    days, intensity, note,
+    ipo: PM_IPO,
+    courseCatalog: COURSE_CATALOG
+  });
+
+  if(!plan){
+    plan = { items: planFromEvalFallback(state.diag.latestEval, days) };
+  }
+
+  state.plan.items = (plan.items||[]).map(x=>({
+    id: x.id || ("P"+uid()),
+    content: x.content || "（未命名学习项）",
+    taskId: x.taskId || "",
+    priority: x.priority || "P1",
+    due: x.due || "",
+    courses: x.courses || [],
+    notes: x.notes || ""
+  }));
+
+  state.plan.generatedAt = nowISO();
+  state.plan.meta = {days,intensity,note};
+  saveState();
+
+  $("#planHint").textContent = "计划已生成，可导出PDF。";
+  toast("学习计划已生成");
+  renderPlan();
+  renderPracticeFocusOptions();
+});
+
+function buildPDFHtml(){
+  const name = state.profile.name || "（未填写姓名）";
+  const role = state.profile.role;
+  const genTime = state.plan.generatedAt ? new Date(state.plan.generatedAt).toLocaleString() : new Date().toLocaleString();
+  const evalObj = state.diag.latestEval;
+
+  const gaps = (evalObj?.gaps || []).slice(0,5).map(g=>{
+    const tname = g.taskId ? ((getTaskById(g.taskId)?.task?.name)||"") : "";
+    return `<li>${escapeHtml(g.weakness || "")} ${g.taskId?("（"+escapeHtml(g.taskId)+" "+escapeHtml(tname)+"）"):""}</li>`;
+  }).join("");
+
+  const rows = (state.plan.items||[]).map(it=>{
+    const done = state.planProgress[it.id] ? "✅" : "⬜";
+    const tname = it.taskId ? ((getTaskById(it.taskId)?.task?.name)||"") : "";
+    const courses = (it.courses||[]).map(cid=>{
+      const c = COURSE_CATALOG.find(x=>x.id===cid);
+      return c ? c.title : cid;
+    }).join("、");
+    return `
+      <tr>
+        <td style="border:1px solid #e5e7eb;padding:8px;width:60px;text-align:center;">${done}</td>
+        <td style="border:1px solid #e5e7eb;padding:8px;">
+          <div style="font-weight:700">${escapeHtml(it.content)}</div>
+          <div style="color:#475569;font-size:12px;margin-top:4px;">关联任务：${escapeHtml(it.taskId||"-")} ${escapeHtml(tname?(" · "+tname):"")}</div>
+        </td>
+        <td style="border:1px solid #e5e7eb;padding:8px;width:70px;text-align:center;">${escapeHtml(it.priority||"")}</td>
+        <td style="border:1px solid #e5e7eb;padding:8px;width:120px;text-align:center;">${escapeHtml(it.due||"")}</td>
+        <td style="border:1px solid #e5e7eb;padding:8px;">
+          <div style="font-size:12px;"><b>课程：</b>${escapeHtml(courses||"-")}</div>
+          <div style="font-size:12px;color:#475569;margin-top:4px;"><b>备注：</b>${escapeHtml(it.notes||"-")}</div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  return `
+    <div style="font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',Arial; color:#0f172a;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+        <div>
+          <div style="font-size:18px;font-weight:900;">PPP项目经理个性化学习计划</div>
+          <div style="margin-top:6px;color:#475569;font-size:12px;">生成时间：${escapeHtml(genTime)}</div>
+        </div>
+        <div style="text-align:right;font-size:12px;color:#475569;">
+          <div><b>姓名：</b>${escapeHtml(name)}</div>
+          <div><b>岗位：</b>${escapeHtml(role)}</div>
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid #e5e7eb;margin:12px 0;"/>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <div style="flex:1 1 260px;border:1px solid #e5e7eb;border-radius:14px;padding:10px;background:#f8fafc;">
+          <div style="font-weight:800;">诊断结果摘要</div>
+          <div style="margin-top:6px;font-size:12px;color:#475569;">
+            <div><b>得分：</b>${escapeHtml(String(evalObj?.score ?? "-"))}</div>
+            <div><b>水平：</b>${escapeHtml(evalObj?.level ?? "-")}</div>
+            <div style="margin-top:6px;"><b>一句话评价：</b>${escapeHtml(evalObj?.comment ?? "-")}</div>
+          </div>
+        </div>
+
+        <div style="flex:1 1 360px;border:1px solid #e5e7eb;border-radius:14px;padding:10px;background:#f8fafc;">
+          <div style="font-weight:800;">主要薄弱点（Top）</div>
+          <div style="margin-top:6px;font-size:12px;color:#475569;">
+            <ol style="margin:0;padding-left:18px;">${gaps || "<li>-</li>"}</ol>
+          </div>
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid #e5e7eb;margin:12px 0;"/>
+
+      <div style="font-weight:900;margin-bottom:8px;">学习计划清单</div>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;">
+        <thead>
+          <tr style="background:#eef2ff;">
+            <th style="border:1px solid #e5e7eb;padding:8px;width:60px;">完成</th>
+            <th style="border:1px solid #e5e7eb;padding:8px;">学习内容</th>
+            <th style="border:1px solid #e5e7eb;padding:8px;width:70px;">优先</th>
+            <th style="border:1px solid #e5e7eb;padding:8px;width:120px;">建议完成</th>
+            <th style="border:1px solid #e5e7eb;padding:8px;">补充</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+
+      <div style="margin-top:12px;color:#64748b;font-size:11px;">
+        说明：该计划由“诊断测评结果”生成，建议结合实际项目节奏动态调整。
+      </div>
+    </div>
+  `;
+}
+
+$("#btnExportPDF").addEventListener("click", async ()=>{
+  if(!state.plan.items?.length){
+    toast("暂无计划可导出");
+    return;
+  }
+  const name = state.profile.name || "user";
+  const pdfBox = $("#pdfArea");
+  pdfBox.innerHTML = buildPDFHtml();
+
+  try{
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "p", unit: "pt", format: "a4" });
+    await doc.html(pdfBox, {
+      x: 24, y: 24,
+      width: 547, // a4 width minus margins in pt-ish
+      windowWidth: 980
+    });
+    doc.save(`PPP项目经理-学习计划-${name}.pdf`);
+    toast("PDF已导出");
+  }catch(e){
+    console.warn(e);
+    toast("PDF导出失败（可用浏览器打印另存为PDF）");
+    window.print();
+  }
+});
+
+/** =========================
+ *  Tab4: 个性化练习（生成/提交/解析）
+ * ========================= */
+function renderPracticeFocusOptions(){
+  const sel = $("#practiceFocusSel");
+  sel.innerHTML = "";
+
+  const items = state.plan.items || [];
+  const opts = [];
+
+  if(items.length){
+    items.forEach(it=>{
+      const tname = it.taskId ? ((getTaskById(it.taskId)?.task?.name)||"") : "";
+      opts.push({
+        value: it.id,
+        label: `${it.content}${it.taskId?(" · "+it.taskId+" "+tname):""}`
+      });
+    });
+  }else if(state.diag.latestEval){
+    // fallback from gaps
+    (state.diag.latestEval.gaps||[]).slice(0,6).forEach((g,idx)=>{
+      const tname = g.taskId ? ((getTaskById(g.taskId)?.task?.name)||"") : "";
+      opts.push({
+        value: "gap_"+idx,
+        label: `${g.weakness}${g.taskId?(" · "+g.taskId+" "+tname):""}`
+      });
+    });
+  }else{
+    opts.push({value:"", label:"（请先完成诊断并生成学习计划）"});
+  }
+
+  opts.forEach(o=>{
+    const op = document.createElement("option");
+    op.value = o.value;
+    op.textContent = o.label;
+    sel.appendChild(op);
+  });
+}
+
+async function generatePracticeByAI(payload){
+  try{
+    const data = await callAgent("generate_pm_practice", payload);
+    return data.paper || null;
+  }catch(e){
+    console.warn("AI练习失败：", e.message);
+    return null;
+  }
+}
+
+function practiceFallback(focusText, n, diff){
+  // 从题库抽与 focus 相近的（按任务/节点简单匹配）
+  const pool = (state.questionBank||[]).filter(q=>{
+    return focusText.includes(q.taskId || "") || focusText.includes(q.nodeId || "");
+  });
+  const picked = sample(pool.length?pool:state.questionBank, n).map(x=>({
+    ...x,
+    // ensure practice question contains explain + correct answer
+    explain: x.explain || "（无解析）"
+  }));
+  return { id:"PR"+uid(), focus: focusText, n, diff, questions: picked };
+}
+
+function renderPractice(){
+  const area = $("#practiceArea");
+  area.innerHTML = "";
+  $("#practiceScoreBox").textContent = state.practice.result
+    ? `得分：${state.practice.result.score}/100（${state.practice.result.right}/${state.practice.result.total}）`
+    : "暂无练习得分。";
+
+  if(!state.practice.paper){
+    area.innerHTML = `<div class="muted">暂无练习。请选择聚焦并生成。</div>`;
+    return;
+  }
+
+  state.practice.paper.questions.forEach((qq, idx)=>{
+    const it = document.createElement("div");
+    it.className = "item";
+    const cur = state.practice.answers[qq.id];
+
+    it.innerHTML = `
+      <div class="title">
+        <div>
+          <span class="badge">${escapeHtml(qq.type)}</span>
+          <span class="small">第 ${idx+1} 题</span>
+          <span class="small mono">#${escapeHtml(qq.id)}</span>
+        </div>
+        <span class="toggle" data-exp="${escapeAttr(qq.id)}" style="display:${state.practice.result?'inline-flex':'none'}">解析</span>
+      </div>
+      <div class="meta" style="margin-top:8px;"><strong>${escapeHtml(qq.stem)}</strong></div>
+      <div class="meta" id="pans_${cssSafe(qq.id)}"></div>
+      <div class="meta" id="pexp_${cssSafe(qq.id)}" style="display:none;margin-top:10px;"></div>
+    `;
+
+    const box = it.querySelector("#pans_"+cssSafe(qq.id));
+    const exp = it.querySelector("#pexp_"+cssSafe(qq.id));
+
+    // answer UI
+    if(qq.type==="tf"){
+      box.innerHTML = `
+        <div class="qopt"><label style="display:flex;gap:10px;cursor:pointer;">
+          <input type="radio" name="ptf_${escapeAttr(qq.id)}" value="true" ${cur==="true"?"checked":""}/> 正确
+        </label></div>
+        <div class="qopt"><label style="display:flex;gap:10px;cursor:pointer;">
+          <input type="radio" name="ptf_${escapeAttr(qq.id)}" value="false" ${cur==="false"?"checked":""}/> 错误
+        </label></div>
+      `;
+      box.addEventListener("change",(e)=>{
+        if(e.target?.name === `ptf_${qq.id}`){
+          state.practice.answers[qq.id] = e.target.value;
+          saveState();
+        }
+      });
+    }else if(qq.type==="single"){
+      box.innerHTML = (qq.options||[]).map((o,i)=>{
+        const checked = (cur === String(i)) ? "checked" : "";
+        return `
+          <div class="qopt">
+            <label style="display:flex;gap:10px;cursor:pointer;">
+              <input type="radio" name="ps_${escapeAttr(qq.id)}" value="${i}" ${checked}/>
+              <div><strong>${String.fromCharCode(65+i)}.</strong> ${escapeHtml(o)}</div>
+            </label>
+          </div>
+        `;
+      }).join("");
+      box.addEventListener("change",(e)=>{
+        if(e.target?.name === `ps_${qq.id}`){
+          state.practice.answers[qq.id] = String(e.target.value);
+          saveState();
+        }
+      });
+    }else{
+      const curSet = new Set((cur||"").split(",").filter(Boolean));
+      box.innerHTML = (qq.options||[]).map((o,i)=>{
+        const checked = curSet.has(String(i)) ? "checked" : "";
+        return `
+          <div class="qopt">
+            <label style="display:flex;gap:10px;cursor:pointer;">
+              <input type="checkbox" data-pm="${escapeAttr(qq.id)}" value="${i}" ${checked}/>
+              <div><strong>${String.fromCharCode(65+i)}.</strong> ${escapeHtml(o)}</div>
+            </label>
+          </div>
+        `;
+      }).join("");
+      box.addEventListener("change",()=>{
+        const all = Array.from(box.querySelectorAll(`input[data-pm="${cssSafe(qq.id)}"]`));
+        const sel = all.filter(x=>x.checked).map(x=>String(x.value));
+        state.practice.answers[qq.id] = sel.join(",");
+        saveState();
+      });
+    }
+
+    // explanation
+    if(state.practice.result){
+      const correctText = (qq.type==="tf")
+        ? (qq.answer[0] ? "正确" : "错误")
+        : (qq.type==="single")
+          ? ("正确答案："+String.fromCharCode(65+qq.answer[0]))
+          : ("正确答案："+qq.answer.map(i=>String.fromCharCode(65+i)).join("、"));
+
+      exp.innerHTML = `
+        <div class="item" style="background:rgba(79,70,229,.06);border-color:rgba(79,70,229,.18);">
+          <div class="meta"><strong>${escapeHtml(correctText)}</strong></div>
+          <div class="meta" style="margin-top:6px;">解析：${escapeHtml(qq.explain||"")}</div>
+        </div>
+      `;
+    }
+
+    it.querySelector(`[data-exp="${cssSafe(qq.id)}"]`)?.addEventListener("click", ()=>{
+      exp.style.display = (exp.style.display==="none" ? "block" : "none");
+    });
+
+    area.appendChild(it);
+  });
+}
+
+$("#btnGenPractice").addEventListener("click", async ()=>{
+  // determine focus
+  const focusKey = $("#practiceFocusSel").value;
+  let focusText = "";
+
+  const planItem = state.plan.items.find(x=>x.id===focusKey);
+  if(planItem){
+    const tname = planItem.taskId ? ((getTaskById(planItem.taskId)?.task?.name)||"") : "";
+    focusText = `${planItem.content}${planItem.taskId?(" · "+planItem.taskId+" "+tname):""}`;
+  }else{
+    focusText = $("#practiceFocusSel").selectedOptions?.[0]?.textContent || "";
+  }
+
+  if(!focusText || focusText.includes("请先")){
+    toast("请先完成诊断并生成学习计划");
+    return;
+  }
+
+  const n = parseInt($("#practiceN").value, 10);
+  const diff = $("#practiceDiff").value;
+
+  $("#practiceHint").textContent = "正在生成练习...";
+  toast("正在生成练习...");
+
+  let paper = await generatePracticeByAI({
+    profile: state.profile,
+    focusText,
+    n,
+    diff,
+    evaluation: state.diag.latestEval,
+    ipo: PM_IPO,
+    courseCatalog: COURSE_CATALOG
+  });
+
+  if(!paper){
+    paper = practiceFallback(focusText, n, diff);
+  }
+
+  state.practice.paper = paper;
+  state.practice.answers = {};
+  state.practice.result = null;
+  saveState();
+
+  $("#practiceHint").textContent = "练习已生成，请作答后提交。";
+  toast("练习已生成");
+  renderPractice();
+});
+
+$("#btnSubmitPractice").addEventListener("click", ()=>{
+  if(!state.practice.paper){ toast("请先生成练习"); return; }
+
+  const paper = state.practice.paper;
+  const unanswered = paper.questions.filter(q=> !(state.practice.answers[q.id] && String(state.practice.answers[q.id]).trim() !== ""));
+  if(unanswered.length){ toast(`还有 ${unanswered.length} 题未作答`); return; }
+
+  const scored = autoScorePaper({questions: paper.questions}, state.practice.answers);
+  const score = scored.score;
+
+  state.practice.result = scored;
+  state.practice.history.unshift({
+    time: nowISO(),
+    score,
+    focus: paper.focus || "",
+    n: paper.n || paper.questions.length
+  });
+  state.practice.history = state.practice.history.slice(0, 40);
+
+  saveState();
+  toast("练习已评分，可查看解析");
+  renderPractice();
+  renderDashboard();
+});
+
+/** =========================
+ *  Tab5: Dashboard
+ * ========================= */
+let practiceChart = null;
+
+function renderDashboard(){
+  // diag history
+  const d = $("#diagHistory");
+  d.innerHTML = "";
+  const dh = state.diag.history || [];
+  if(!dh.length){
+    d.innerHTML = `<div class="muted">暂无诊断记录。去“诊断测评”做一次。</div>`;
+  }else{
+    dh.slice(0, 12).forEach(x=>{
+      const b = scoreBadge(x.score||0);
+      const it = document.createElement("div");
+      it.className = "item";
+      it.innerHTML = `
+        <div class="title">
+          <div><span class="badge ${b.cls}">${escapeHtml(String(x.score))}</span> 诊断测评</div>
+          <div class="small mono">${new Date(x.time).toLocaleString()}</div>
+        </div>
+        <div class="meta">${escapeHtml(x.comment||"")}</div>
+      `;
+      d.appendChild(it);
+    });
+  }
+
+  // practice history + chart
+  const ph = state.practice.history || [];
+  const pArea = $("#practiceHistory");
+  pArea.innerHTML = "";
+  if(!ph.length){
+    pArea.innerHTML = `<div class="muted">暂无练习记录。去“个性化练习”做一套。</div>`;
+  }else{
+    ph.slice(0, 10).forEach(x=>{
+      const b = scoreBadge(x.score||0);
+      const it = document.createElement("div");
+      it.className = "item";
+      it.innerHTML = `
+        <div class="title">
+          <div><span class="badge ${b.cls}">${escapeHtml(String(x.score))}</span> 练习测评</div>
+          <div class="small mono">${new Date(x.time).toLocaleString()}</div>
+        </div>
+        <div class="meta">聚焦：${escapeHtml(x.focus||"-")} · 题量：${escapeHtml(String(x.n||"-"))}</div>
+      `;
+      pArea.appendChild(it);
+    });
+  }
+
+  // chart (oldest -> newest)
+  const ctx = $("#practiceChart");
+  const dataPoints = ph.slice().reverse();
+  const labels = dataPoints.map(x=> new Date(x.time).toLocaleDateString());
+  const scores = dataPoints.map(x=> x.score);
+
+  if(practiceChart) practiceChart.destroy();
+  practiceChart = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [{
+        label: "练习得分",
+        data: scores,
+        tension: 0.35,
+        fill: false
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: true }
+      },
+      scales: {
+        y: { min: 0, max: 100 }
+      }
+    }
+  });
+}
+
+/** =========================
+ *  render all
+ * ========================= */
+function renderAll(){
+  renderIPO();
+  if(selectedTaskId) renderTaskDetail(selectedTaskId);
+  renderLibrary();
+  renderDiag();
+  renderDiagResult();
+  renderPlan();
+  renderPracticeFocusOptions();
+  renderPractice();
+  renderDashboard();
+}
+
+/** =========================
+ *  init selects for library
+ * ========================= */
+function initResTaskSelect(){
+  const resTask = $("#resTask");
+  resTask.innerHTML = "";
+  allTasksOptions().forEach(o=>{
+    const op = document.createElement("option");
+    op.value = o.value;
+    op.textContent = o.label;
+    resTask.appendChild(op);
+  });
+}
+initResTaskSelect();
+
+/** init */
+saveState();
 renderAll();
 </script>
 </body>
