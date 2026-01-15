@@ -1,166 +1,43 @@
 // /api/deepseek.js
 // Vercel Serverless Function (Node 18+ has global fetch)
 
-function json(res, status, obj) {
+function send(res, status, obj) {
   res.statusCode = status;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.end(JSON.stringify(obj));
 }
 
-function getBody(req) {
+async function readJson(req) {
   if (req.body && typeof req.body === "object") return req.body;
-  // If body is not pre-parsed, try to parse raw
   return new Promise((resolve, reject) => {
     let data = "";
     req.on("data", (c) => (data += c));
     req.on("end", () => {
       if (!data) return resolve({});
-      try {
-        resolve(JSON.parse(data));
-      } catch (e) {
-        reject(e);
-      }
+      try { resolve(JSON.parse(data)); } catch (e) { reject(e); }
     });
   });
 }
 
-function clamp(n, min, max) {
-  const x = Number(n);
-  if (!Number.isFinite(x)) return min;
-  return Math.max(min, Math.min(max, x));
+function pickModel(m) {
+  return m === "deepseek-reasoner" ? "deepseek-reasoner" : "deepseek-chat";
 }
 
-function pickModel(model) {
-  return model === "deepseek-reasoner" ? "deepseek-reasoner" : "deepseek-chat";
+function safeParseJson(s) {
+  if (!s || typeof s !== "string") return null;
+  try { return JSON.parse(s); } catch { return null; }
 }
 
-function buildPrompts(task) {
-  // IMPORTANT: JSON mode needs the word "json" in prompt. (DeepSeek docs)
-  // Also keep output strictly JSON for reliable parsing.
-  const schemas = {
-    diagnostic: `{
-  "quiz": {
-    "title": "string",
-    "topic": "string",
-    "questions": [
-      {
-        "id": "q1",
-        "type": "mcq|short",
-        "stem": "string",
-        "choices": ["A", "B", "C", "D"] // only for mcq
-      }
-    ]
-  }
-}`,
-    evaluation: `{
-  "evaluation": {
-    "overall_score": 0,
-    "level": "beginner|intermediate|advanced",
-    "summary": "string",
-    "strengths": ["string"],
-    "gaps": [{"area":"string","evidence":"string","fix":"string"}],
-    "recommended_resources": [{"title":"string","url":"string","why":"string","level":"beginner|intermediate|advanced"}],
-    "next_steps": ["string"],
-    "suggested_pace": "string"
-  }
-}`,
-    course: `{
-  "course_plan": {
-    "course": {
-      "title":"string",
-      "goal":"string",
-      "overview":"string",
-      "modules":[
-        {
-          "id":"m1",
-          "title":"string",
-          "objective":"string",
-          "lessons":[
-            {"id":"l1","title":"string","objective":"string","estimated_minutes":30,"checkpoint":"string"}
-          ]
-        }
-      ]
-    }
-  }
-}`,
-    practice: `{
-  "practice_set": {
-    "id":"set1",
-    "title":"string",
-    "level":"beginner|intermediate|advanced|auto",
-    "focus":"string",
-    "items":[
-      {
-        "id":"p1",
-        "type":"short|mcq",
-        "question":"string",
-        "hints":["string"],
-        "answer":"string",
-        "steps":["string"],
-        "rubric":"string"
-      }
-    ]
-  }
-}`
-  };
-
-  const baseRules = [
-    "You are a rigorous but friendly teaching assistant.",
-    "Return ONLY valid json. Do not include markdown. Do not include extra keys outside schema.",
-    "Do not reveal chain-of-thought. Provide concise results only."
-  ].join(" ");
-
-  if (task === "generate_diagnostic") {
-    return {
-      system: `${baseRules} The user needs a diagnostic quiz. Output json strictly in this schema:\n${schemas.diagnostic}\nThe output must be valid json.`,
-      format: "diagnostic"
-    };
-  }
-
-  if (task === "evaluate_diagnostic") {
-    return {
-      system: `${baseRules} The user needs an evaluation report. Output json strictly in this schema:\n${schemas.evaluation}\nRules: score 0-100; give evidence-based gaps; recommendations should prefer the given resource_library items if relevant; urls must be https if provided.`,
-      format: "evaluation"
-    };
-  }
-
-  if (task === "generate_course") {
-    return {
-      system: `${baseRules} The user needs a course plan. Output json strictly in this schema:\n${schemas.course}\nRules: modules/lessons must be practical; checkpoints measurable; keep it aligned to the topic and goal; avoid over-advanced content.`,
-      format: "course"
-    };
-  }
-
-  if (task === "expand_course") {
-    return {
-      system: `${baseRules} The user provides an existing course plan and wants more detailed lessons/checkpoints. Output json strictly in this schema:\n${schemas.course}\nRules: keep module titles stable; refine lesson objectives & checkpoints; keep estimated_minutes reasonable.`,
-      format: "course"
-    };
-  }
-
-  if (task === "generate_practice") {
-    return {
-      system: `${baseRules} The user needs a personalized practice set. Output json strictly in this schema:\n${schemas.practice}\nRules: match level; focus on the given weak areas; include hints and stepwise solution; keep questions self-contained.`,
-      format: "practice"
-    };
-  }
-
-  return null;
-}
-
-async function deepseekChat({ apiKey, model, messages, jsonMode }) {
-  const url = "https://api.deepseek.com/chat/completions"; // DeepSeek official endpoint
+async function deepseekChat({ apiKey, model, messages }) {
+  const url = "https://api.deepseek.com/chat/completions";
   const body = {
     model,
     messages,
     stream: false,
     temperature: 0.3,
-    max_tokens: 1800
+    max_tokens: 1800,
+    response_format: { type: "json_object" } // JSON Output
   };
-
-  if (jsonMode) {
-    body.response_format = { type: "json_object" };
-  }
 
   const resp = await fetch(url, {
     method: "POST",
@@ -179,103 +56,190 @@ async function deepseekChat({ apiKey, model, messages, jsonMode }) {
     const msg = data?.error?.message || data?.message || text || "DeepSeek API error";
     const err = new Error(msg);
     err.status = resp.status;
-    err.payload = data;
     throw err;
   }
 
   const content = data?.choices?.[0]?.message?.content ?? "";
-  return { raw: data, content };
+  return content;
 }
 
-function safeParseJson(s) {
-  if (!s || typeof s !== "string") return null;
-  try { return JSON.parse(s); } catch { return null; }
+function buildSystem(task) {
+  // IMPORTANT: JSON mode requires the prompt to contain the word "json" and preferably a schema/example.
+  const base =
+    "Return ONLY valid json. No markdown. No extra keys. " +
+    "Do not reveal chain-of-thought. Provide concise actionable results.";
+
+  if (task === "evaluate_pm_diagnostic") {
+    return base + `
+You are a PPP Project Manager assessment assistant.
+Output json schema:
+{
+  "evaluation":{
+    "score":0,
+    "level":"初级|中级|高级",
+    "comment":"一句话简评",
+    "gaps":[{"taskId":"C-13","nodeId":"C","weakness":"string","courseIds":["C013"]}],
+    "recommendedCourses":["C013","C007"],
+    "nextSteps":["string","string","string"]
+  }
+}
+Include the word json in your response content (you are in json mode).`;
+  }
+
+  if (task === "generate_pm_learning_plan") {
+    return base + `
+You are a PPP Project Manager learning planner.
+Output json schema:
+{
+  "plan":{
+    "items":[
+      {"id":"P1","content":"学习内容","taskId":"C-13","priority":"P0|P1|P2","due":"YYYY-MM-DD","courses":["C013"],"notes":"string"}
+    ]
+  }
+}
+Rules:
+- Base on evaluation gaps, prioritize top gaps.
+- Each item must map to a taskId in IPO where possible.
+- Due dates should spread within the given days.
+Return json only.`;
+  }
+
+  if (task === "generate_pm_practice") {
+    return base + `
+You are a PPP Project Manager practice generator.
+Output json schema:
+{
+  "paper":{
+    "id":"PR1",
+    "focus":"string",
+    "n":8,
+    "diff":"auto|easy|hard",
+    "questions":[
+      {"id":"Q1","type":"single|multi|tf","stem":"string","options":["A","B","C","D"],"answer":[1],"explain":"string","nodeId":"C","taskId":"C-13","courseIds":["C013"],"resourceId":""}
+    ]
+  }
+}
+Rules:
+- Only single/multi/tf questions.
+- Provide correct answers and explanations.
+- Keep questions tied to PPP PM tasks.
+Return json only.`;
+  }
+
+  if (task === "generate_pm_questions") {
+    return base + `
+You are a question bank builder for PPP Project Manager.
+Output json schema:
+{
+  "questions":[
+    {"id":"QX","type":"single|multi|tf","stem":"string","options":["A","B","C","D"],"answer":[1],"explain":"string","nodeId":"A","taskId":"A-3","courseIds":["C002"],"resourceId":""}
+  ]
+}
+Rules:
+- Only objective questions (single/multi/tf).
+- Must cover provided nodes/tasks.
+Return json only.`;
+  }
+
+  return base + " Return json only.";
+}
+
+function buildUser(task, payload) {
+  // Keep it explicit and include “json” word.
+  if (task === "evaluate_pm_diagnostic") {
+    return `json
+Given:
+score=${payload.score}, right=${payload.right}, total=${payload.total}
+wrong_questions=${JSON.stringify(payload.wrong||[])}
+gaps_seed=${JSON.stringify(payload.gaps||[])}
+course_catalog=${JSON.stringify(payload.courseCatalog||[])}
+resources=${JSON.stringify(payload.resources||[])}
+Generate evaluation with recommendedCourses and nextSteps.`;
+  }
+
+  if (task === "generate_pm_learning_plan") {
+    return `json
+profile=${JSON.stringify(payload.profile||{})}
+evaluation=${JSON.stringify(payload.evaluation||{})}
+days=${payload.days}, intensity=${payload.intensity}, note=${payload.note||""}
+ipo=${JSON.stringify(payload.ipo||{})}
+courseCatalog=${JSON.stringify(payload.courseCatalog||[])}
+Generate plan.items with due dates and priorities.`;
+  }
+
+  if (task === "generate_pm_practice") {
+    return `json
+profile=${JSON.stringify(payload.profile||{})}
+focusText=${payload.focusText}
+n=${payload.n}, diff=${payload.diff}
+evaluation=${JSON.stringify(payload.evaluation||{})}
+ipo=${JSON.stringify(payload.ipo||{})}
+courseCatalog=${JSON.stringify(payload.courseCatalog||[])}
+Generate paper with objective questions and explanations.`;
+  }
+
+  if (task === "generate_pm_questions") {
+    return `json
+n=${payload.n}
+nodes=${JSON.stringify(payload.nodes||[])}
+tasks=${JSON.stringify(payload.tasks||[])}
+Generate questions array.`;
+  }
+
+  return `json payload=${JSON.stringify(payload||{})}`;
 }
 
 module.exports = async (req, res) => {
-  // Basic CORS (optional). For stricter control, set ALLOWED_ORIGINS in Vercel.
-  const allowed = process.env.ALLOWED_ORIGINS;
-  const origin = req.headers.origin || "";
-  if (allowed) {
-    const ok = allowed.split(",").map(s=>s.trim()).filter(Boolean).includes(origin);
-    res.setHeader("Access-Control-Allow-Origin", ok ? origin : "null");
-  } else {
-    res.setHeader("Access-Control-Allow-Origin", "*");
-  }
+  // CORS basic
+  res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-
   if (req.method === "OPTIONS") return res.end();
-  if (req.method !== "POST") return json(res, 405, { error: "Method Not Allowed" });
+  if (req.method !== "POST") return send(res, 405, { error: "Method Not Allowed" });
 
   const apiKey = process.env.DEEPSEEK_API_KEY;
-  if (!apiKey) return json(res, 500, { error: "Missing DEEPSEEK_API_KEY in server environment" });
+  if (!apiKey) return send(res, 500, { error: "Missing DEEPSEEK_API_KEY in Vercel env" });
 
   let body;
-  try {
-    body = await getBody(req);
-  } catch (e) {
-    return json(res, 400, { error: "Invalid JSON body" });
-  }
+  try { body = await readJson(req); }
+  catch { return send(res, 400, { error: "Invalid JSON body" }); }
 
   const task = String(body.task || "");
   const payload = body.payload || {};
   const model = pickModel(body.model);
 
-  const promptCfg = buildPrompts(task);
-  if (!promptCfg) return json(res, 400, { error: "Unknown task" });
-
-  // Build user message for each task
-  const user = (() => {
-    const topic = String(payload.topic || "");
-    if (task === "generate_diagnostic") {
-      const n = clamp(payload.n, 6, 14);
-      const goal = String(payload.goal || "");
-      return `Generate a diagnostic quiz.\nTopic: ${topic}\nGoal: ${goal}\nNumber of questions: ${n}\nMix: mcq and short answers.`;
-    }
-    if (task === "evaluate_diagnostic") {
-      return `Evaluate student answers.\nTopic: ${topic}\nGoal: ${String(payload.goal || "")}\nQuiz: ${JSON.stringify(payload.quiz || {})}\nStudentAnswers: ${JSON.stringify(payload.answers || {})}\nresource_library: ${JSON.stringify(payload.resource_library || [])}\nRemember: output json only.`;
-    }
-    if (task === "generate_course") {
-      return `Create a course plan.\nTopic: ${topic}\nGoal: ${String(payload.goal || "")}\nWeeks: ${clamp(payload.weeks, 1, 24)}\nHoursPerWeek: ${clamp(payload.hoursPerWeek, 1, 20)}\nConstraints: ${String(payload.constraints || "")}\nEvaluation(optional): ${JSON.stringify(payload.evaluation || null)}\nOutput json only.`;
-    }
-    if (task === "expand_course") {
-      return `Refine the course plan with more detailed lessons and checkpoints.\nTopic: ${String(payload.topic || "")}\nGoal: ${String(payload.goal || "")}\nExistingCoursePlan: ${JSON.stringify(payload.course_plan || {})}\nOutput json only.`;
-    }
-    if (task === "generate_practice") {
-      return `Generate a practice set.\nTopic: ${topic}\nFocus: ${String(payload.focus || "")}\nNumber: ${clamp(payload.n, 4, 16)}\nDifficulty: ${String(payload.difficulty || "auto")}\nLevelHint: ${String(payload.level_hint || "auto")}\nOutput json only.`;
-    }
-    return JSON.stringify(payload || {});
-  })();
-
-  const messages = [
-    { role: "system", content: promptCfg.system },
-    { role: "user", content: user }
-  ];
-
-  const jsonMode = true; // all tasks expect json
+  const system = buildSystem(task);
+  const user = buildUser(task, payload);
 
   try {
-    // Retry once if JSON mode returns empty content sometimes
-    let out = await deepseekChat({ apiKey, model, messages, jsonMode });
-    let parsed = safeParseJson(out.content);
+    const messages = [
+      { role: "system", content: system },
+      { role: "user", content: user }
+    ];
 
+    let content = await deepseekChat({ apiKey, model, messages });
+    let parsed = safeParseJson(content);
+
+    // One retry if parsing fails
     if (!parsed) {
-      // small retry with a nudged prompt
       const messages2 = [
-        { role: "system", content: promptCfg.system + " IMPORTANT: return non-empty json now." },
+        { role: "system", content: system + " IMPORTANT: return non-empty valid json now." },
         { role: "user", content: user }
       ];
-      out = await deepseekChat({ apiKey, model, messages: messages2, jsonMode });
-      parsed = safeParseJson(out.content);
+      content = await deepseekChat({ apiKey, model, messages: messages2 });
+      parsed = safeParseJson(content);
     }
 
-    if (!parsed) {
-      return json(res, 502, { error: "Model did not return valid JSON", raw: out.content || "" });
-    }
+    if (!parsed) return send(res, 502, { error: "Model did not return valid JSON", raw: content || "" });
 
-    return json(res, 200, parsed);
+    // normalize wrappers
+    if (task === "evaluate_pm_diagnostic") return send(res, 200, parsed);
+    if (task === "generate_pm_learning_plan") return send(res, 200, parsed);
+    if (task === "generate_pm_practice") return send(res, 200, parsed);
+    if (task === "generate_pm_questions") return send(res, 200, parsed);
+
+    return send(res, 200, parsed);
   } catch (e) {
-    return json(res, e.status || 500, { error: e.message || "Server error" });
+    return send(res, e.status || 500, { error: e.message || "Server error" });
   }
 };
